@@ -139,6 +139,24 @@
           Print Eligibility Decision Certificate
         </button>
       </div>
+
+      <div class="subcard" style="margin-top: 18px;">
+        <h3 class="subcard-title">Track Admission Application Status</h3>
+        <form id="track-app-form" class="stack-form">
+          <div class="grid-2">
+            <label class="field">
+              <span>Applicant First or Last Name</span>
+              <input id="track-app-name" type="text" class="control" placeholder="e.g., Habaaboo or Waaktolee" />
+            </label>
+            <label class="field">
+              <span>Phone or Email Used</span>
+              <input id="track-app-contact" type="text" class="control" placeholder="09... or student@example.com" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-secondary">Check Application Status</button>
+        </form>
+        <div id="track-app-results" class="stack-list" style="margin-top: 10px;"></div>
+      </div>
     </section>
 
     <!-- MARKS & STUDENT HISTORY PANEL -->
@@ -161,8 +179,8 @@
             <label class="field">
               <span>Term</span>
               <select id="assess-term-select" class="control">
-                <option value="Semester 1">Semester 1</option>
-                <option value="Semester 2">Semester 2</option>
+                <option value="FRIST SEMISTER">FRIST SEMISTER</option>
+                <option value="SECOND SEMISTER">SECOND SEMISTER</option>
               </select>
             </label>
           </div>
@@ -207,6 +225,61 @@
       <div id="director-gate" class="output-box muted">Sign in with a Director account to manage school operations.</div>
 
       <div id="director-workbench" class="hidden stack-form">
+        <!-- 0. STUDENT ROSTER DIRECTORY, SEARCH, ACTIONS, PRINT & EXCEL -->
+        <div id="director-roster-section" class="subcard">
+          <h3 class="subcard-title">
+            <span>Student Roster Directory (By Grade &amp; Section)</span>
+            <span id="roster-count-pill" class="pill">0 Students</span>
+          </h3>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Search by Student Name or ID</span>
+              <input id="roster-search-input" type="search" class="control" placeholder="Search name or DEDU-2026-0001..." />
+            </label>
+            <label class="field">
+              <span>Registration Status</span>
+              <select id="roster-status-filter" class="control">
+                <option value="all">All (Registered &amp; Not Registered)</option>
+                <option value="registered">Registered Only</option>
+                <option value="not_registered">Not Registered Only</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2" style="margin-top: 10px;">
+            <label class="field">
+              <span>Filter by Grade</span>
+              <select id="roster-grade-filter" class="control">
+                <option value="all">All Grades</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Filter by Section</span>
+              <select id="roster-section-filter" class="control">
+                <option value="all">All Sections</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row-actions" style="margin-top: 12px;">
+            <button id="roster-print-btn" type="button" class="btn btn-secondary">
+              Print Filtered List
+            </button>
+            <button id="roster-excel-current-btn" type="button" class="btn btn-primary">
+              Export Excel (Current Filter)
+            </button>
+            <button id="roster-excel-registered-btn" type="button" class="btn btn-secondary">
+              Export Excel (Registered by Grade/Section)
+            </button>
+            <button id="roster-excel-unregistered-btn" type="button" class="btn btn-secondary">
+              Export Excel (Not Registered by Grade/Section)
+            </button>
+          </div>
+
+          <div id="director-roster-groups" style="margin-top: 14px;"></div>
+        </div>
+
         <div class="subcard">
           <h3 class="subcard-title">1. Academic Years &amp; Sections</h3>
           <form id="year-form" class="stack-form">
@@ -281,8 +354,8 @@
           <label class="field" style="margin-top: 8px;">
             <span>Reporting Term</span>
             <select id="rank-term-select" class="control">
-              <option value="Semester 1">Semester 1</option>
-              <option value="Semester 2">Semester 2</option>
+              <option value="FRIST SEMISTER">FRIST SEMISTER</option>
+              <option value="SECOND SEMISTER">SECOND SEMISTER</option>
             </select>
           </label>
           <div class="row-actions" style="margin-top: 10px;">
