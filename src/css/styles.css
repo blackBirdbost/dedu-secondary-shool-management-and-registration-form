@@ -213,17 +213,52 @@ body {
   box-shadow: 0 6px 14px rgba(30, 58, 138, 0.24);
 }
 
+/* Premium Tab Panels & Sections (Sign In, Apply, Marks & Records, Director) */
+.tab-panel.card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(45, 212, 191, 0.08), transparent 38%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #dbeafe;
+  border-top: 3px solid #0f766e;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.16);
+}
+
+.tab-panel.card > h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #1e1b4b;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(245, 158, 11, 0.55);
+}
+
 .subcard {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-top: 12px;
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #1e3a8a;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 14px;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.14);
 }
 
 .subcard-title {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: 16px;
+  font-weight: 700;
+  color: #1e3a8a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .motto {
@@ -296,41 +331,62 @@ h1, h2 {
   flex-direction: column;
   gap: 6px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .control {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
   font-size: 15px;
   background: #ffffff;
   color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.control:focus {
+  outline: none;
+  border-color: #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
 }
 
 .btn {
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid transparent;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   min-height: 42px;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 80%, #0f766e 100%);
   color: #ffffff;
+  box-shadow: 0 4px 10px -4px rgba(30, 58, 138, 0.45);
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: linear-gradient(135deg, #172554 0%, #1e3a8a 60%, #0d9488 100%);
+  box-shadow: 0 6px 14px -4px rgba(30, 58, 138, 0.55);
 }
 
 .btn-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #1e3a8a;
+  border-color: #cbd5e1;
+}
+
+.btn-secondary:hover {
   background: #e2e8f0;
-  color: var(--text);
+  border-color: #94a3b8;
 }
 
 .btn-ghost {
@@ -348,32 +404,35 @@ h1, h2 {
 
 .output-box {
   margin-top: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(248, 250, 252, 0.95) 0%, rgba(238, 242, 255, 0.75) 100%);
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #0f766e;
   font-size: 14px;
 }
 
 .stack-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .list-item {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-left: 3px solid #f59e0b;
+  border-radius: 10px;
   background: #ffffff;
+  box-shadow: 0 2px 8px -6px rgba(15, 23, 42, 0.14);
 }
 
 .pill {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   background: #e0e7ff;
   color: var(--primary);
 }
@@ -382,9 +441,10 @@ h1, h2 {
   width: 96px;
   height: 96px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-top: 8px;
-  border: 1px solid var(--border);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.25);
 }
 
 .hidden {
