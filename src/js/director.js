@@ -218,6 +218,21 @@ export async function promoteStudent({
   return { ok: true, data };
 }
 
+function assignCompetitionRanks(sortedItems, getScore, setRank) {
+  sortedItems.forEach((item, idx) => {
+    const score = getScore(item);
+    if (idx > 0 && score === getScore(sortedItems[idx - 1])) {
+      setRank(item, sortedItems[idx - 1].__tmpRank);
+      item.__tmpRank = sortedItems[idx - 1].__tmpRank;
+    } else {
+      const r = idx + 1;
+      setRank(item, r);
+      item.__tmpRank = r;
+    }
+  });
+  sortedItems.forEach((item) => delete item.__tmpRank);
+}
+
 export async function computeAndPublishRankings({ academicYearId, gradeId, termLabel, actorUserId }) {
   const numericGradeId = Number(gradeId);
 
@@ -227,6 +242,7 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
       id,
       student_id,
       section_id,
+      stream,
       students ( id, student_code, first_name, last_name )
     `)
     .eq("academic_year_id", academicYearId)
@@ -328,21 +344,23 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
     .map((e) => ({
       enrollmentId: e.id,
       sectionId: e.section_id,
+      stream: e.stream || "none",
       studentCode: e.students?.student_code || "—",
       fullName: `${e.students?.first_name || ""} ${e.students?.last_name || ""}`.trim(),
       totalPoints: Number((enrollmentTotals.get(e.id) || 0).toFixed(2)),
       rank: 1,
-      sectionRank: 1
+      sectionRank: 1,
+      streamRank: 1
     }))
     .sort((a, b) => b.totalPoints - a.totalPoints);
 
-  ranked.forEach((item, idx) => {
-    if (idx > 0 && item.totalPoints === ranked[idx - 1].totalPoints) {
-      item.rank = ranked[idx - 1].rank;
-    } else {
-      item.rank = idx + 1;
+  assignCompetitionRanks(
+    ranked,
+    (x) => x.totalPoints,
+    (x, r) => {
+      x.rank = r;
     }
-  });
+  );
 
   const bySection = new Map();
   ranked.forEach((item) => {
@@ -350,15 +368,33 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
     list.push(item);
     bySection.set(item.sectionId, list);
   });
-
   bySection.forEach((list) => {
-    list.forEach((item, idx) => {
-      if (idx > 0 && item.totalPoints === list[idx - 1].totalPoints) {
-        item.sectionRank = list[idx - 1].sectionRank;
-      } else {
-        item.sectionRank = idx + 1;
+    list.sort((a, b) => b.totalPoints - a.totalPoints);
+    assignCompetitionRanks(
+      list,
+      (x) => x.totalPoints,
+      (x, r) => {
+        x.sectionRank = r;
       }
-    });
+    );
+  });
+
+  const byStream = new Map();
+  ranked.forEach((item) => {
+    const key = item.stream || "none";
+    const list = byStream.get(key) || [];
+    list.push(item);
+    byStream.set(key, list);
+  });
+  byStream.forEach((list) => {
+    list.sort((a, b) => b.totalPoints - a.totalPoints);
+    assignCompetitionRanks(
+      list,
+      (x) => x.totalPoints,
+      (x, r) => {
+        x.streamRank = r;
+      }
+    );
   });
 
   const rankByEnrollmentId = new Map(ranked.map((r) => [r.enrollmentId, r]));
