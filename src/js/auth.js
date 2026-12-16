@@ -371,7 +371,7 @@ async function loadAcademicsView() {
     studentHistoryBox.appendChild(card);
   });
 
-  setStatus("Step 5 OK", true);
+  setStatus("Connected", true);
   acadOutput.innerHTML = `<strong>Student ID:</strong> ${histRes.student.student_code} • Loaded ${histRes.history.length} grade record(s).`;
 }
 
@@ -448,7 +448,7 @@ async function refreshRosterInputs() {
     rosterMarksList.appendChild(item);
   });
 
-  setStatus("Step 5 OK", true);
+  setStatus("Connected", true);
   acadOutput.textContent = `Loaded ${loadedRosterRows.length} student(s)${assessment ? ` • Max mark: ${assessment.max_mark}` : ""}.`;
 }
 
@@ -473,7 +473,7 @@ assessmentForm?.addEventListener("submit", async (event) => {
   }
 
   assessTitleInput.value = "";
-  setStatus("Step 5 OK", true);
+  setStatus("Connected", true);
   acadOutput.textContent = `Created assessment "${res.assessment.title}" (Max ${res.assessment.max_mark}).`;
   await refreshAssessmentsAndRoster();
   teacherAssessmentSelect.value = res.assessment.id;
@@ -511,7 +511,7 @@ async function handleSaveMarks(submitStatus) {
     return;
   }
 
-  setStatus("Step 5 OK", true);
+  setStatus("Connected", true);
   acadOutput.textContent = `Saved ${saveRes.count} mark(s) as "${submitStatus}".`;
   await refreshRosterInputs();
 }
@@ -557,7 +557,7 @@ async function loadDirectorView() {
   });
 
   renderDirectorApplications();
-  setStatus("Step 6 Ready", true);
+  setStatus("Connected", true);
   directorOutput.innerHTML = `<strong>Enrolled Students:</strong> ${overview.students.length} • <strong>Applications:</strong> ${overview.applications.length}`;
 }
 
