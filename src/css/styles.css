@@ -275,14 +275,15 @@ body {
   gap: 8px;
 }
 
-/* Organized Key-Value Information Tiles Inside Student Profile */
+/* Same-Line Label + Value Information Row Tiles */
 #student-profile-card > p {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   margin: 10px 0;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
   font-size: 13.5px;
@@ -290,33 +291,29 @@ body {
   color: #0f172a;
 }
 
-@media (max-width: 640px) {
-  #student-profile-card > p {
-    grid-template-columns: 1fr;
-  }
-}
-
 #student-profile-card > p > strong {
-  display: block;
-  padding: 8px 11px;
-  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: #ffffff;
   border: 1px solid #dbeafe;
   color: #1e3a8a;
-  font-size: 12.5px;
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 #student-profile-card > p > code {
   display: inline-block;
-  margin-top: 4px;
   padding: 3px 8px;
   border-radius: 6px;
   background: #1e1b4b;
   color: #fde68a;
   font-weight: 700;
   font-size: 12.5px;
+  white-space: nowrap;
 }
 
 #student-profile-card > p.muted {
@@ -527,7 +524,7 @@ input[type="file"].control::file-selector-button:hover {
   gap: 10px;
 }
 
-/* Organized Framed Record & List Cards */
+/* Organized Same-Line Record & List Cards */
 .list-item {
   padding: 14px 16px;
   border: 1.5px solid #cbd5e1;
@@ -538,15 +535,24 @@ input[type="file"].control::file-selector-button:hover {
 }
 
 .list-item > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   font-size: 14.5px;
   color: #0f172a;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #e2e8f0;
 }
 
 .list-item > div + div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   margin-top: 8px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
@@ -554,8 +560,13 @@ input[type="file"].control::file-selector-button:hover {
   color: #334155;
 }
 
+.list-item strong,
 .list-item code {
-  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.list-item code {
+  padding: 2px 7px;
   border-radius: 6px;
   background: #e0e7ff;
   color: #1e3a8a;
@@ -572,6 +583,7 @@ input[type="file"].control::file-selector-button:hover {
   background: #e0e7ff;
   color: var(--primary);
   border: 1px solid #c7d2fe;
+  white-space: nowrap;
 }
 
 .photo-preview {
