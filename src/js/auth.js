@@ -7,7 +7,8 @@ import {
   approveApplication,
   rejectApplication,
   promoteStudent,
-  computeAndPublishRankings
+  computeAndPublishRankings,
+  returnSubmittedMarksForRevision
 } from "./director.js";
 import {
   printEligibilityCertificate,
@@ -18,6 +19,7 @@ import {
   saveSchoolSettings,
   fetchRecentAuditLogs
 } from "./settings.js";
+import { updateStudentContactAndPhoto } from "./studentSelfService.js";
 
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = document.querySelectorAll(".tab-panel");
@@ -66,6 +68,7 @@ const rankYearSelect = document.getElementById("rank-year-select");
 const rankGradeSelect = document.getElementById("rank-grade-select");
 const rankTermSelect = document.getElementById("rank-term-select");
 const publishRankingsBtn = document.getElementById("publish-rankings-btn");
+const returnMarksBtn = document.getElementById("return-marks-btn");
 const directorLeaderboard = document.getElementById("director-leaderboard");
 
 const promotionForm = document.getElementById("promotion-form");
@@ -476,7 +479,49 @@ async function renderStudentRecords() {
       <h3 class="subcard-title">${escapeHtml(student.first_name)} ${escapeHtml(student.last_name)}</h3>
       <p><strong>Permanent Student ID:</strong> <code>${escapeHtml(student.student_code)}</code> • <strong>Gender:</strong> ${escapeHtml(student.gender || "—")}</p>
       <p class="muted">Phone: ${escapeHtml(student.phone || "—")} • Email/Login: ${escapeHtml(student.email || "—")}</p>
+      <form id="student-contact-form" class="stack-form" style="margin-top: 10px;">
+        <div class="grid-2">
+          <label class="field">
+            <span>Update Phone</span>
+            <input id="stu-update-phone" type="text" class="control" value="${escapeHtml(student.phone || "")}" placeholder="+2519... or 09..." />
+          </label>
+          <label class="field">
+            <span>Update Email</span>
+            <input id="stu-update-email" type="email" class="control" value="${escapeHtml(student.email || "")}" placeholder="student@example.com" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Update Profile Photo</span>
+          <input id="stu-update-photo" type="file" accept="image/jpeg,image/png,image/webp" class="control" />
+        </label>
+        <button type="submit" class="btn btn-secondary">Save Contact &amp; Photo</button>
+      </form>
     `;
+
+    document.getElementById("student-contact-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const phoneVal = document.getElementById("stu-update-phone")?.value || "";
+      const emailVal = document.getElementById("stu-update-email")?.value || "";
+      const photoFile = document.getElementById("stu-update-photo")?.files?.[0] || null;
+
+      const res = await updateStudentContactAndPhoto({
+        studentId: student.id,
+        userId: currentSession?.user?.id,
+        phone: phoneVal,
+        email: emailVal,
+        photoFile
+      });
+
+      if (!res.ok) {
+        if (marksOutput) marksOutput.textContent = `Update failed: ${res.error}`;
+        return;
+      }
+
+      if (marksOutput) {
+        marksOutput.innerHTML = `<strong>Profile Updated!</strong> Contact details and audit log entry saved.`;
+      }
+      await renderStudentRecords();
+    });
   }
 
   if (!enrollments || enrollments.length === 0) {
@@ -1122,6 +1167,25 @@ publishRankingsBtn?.addEventListener("click", async () => {
     .join("");
 
   if (directorOutput) directorOutput.innerHTML = `<strong>Rankings Published!</strong> Approved ${res.approvedCount} mark row(s).`;
+});
+
+returnMarksBtn?.addEventListener("click", async () => {
+  const res = await returnSubmittedMarksForRevision({
+    academicYearId: rankYearSelect?.value,
+    gradeId: rankGradeSelect?.value,
+    termLabel: rankTermSelect?.value,
+    reason: "Returned by Director for mark verification",
+    actorUserId: currentSession?.user?.id
+  });
+
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Return marks error: ${res.error}`;
+    return;
+  }
+
+  if (directorOutput) {
+    directorOutput.innerHTML = `<strong>Marks Returned:</strong> Moved ${res.returnedCount} submitted mark row(s) back to <code>draft</code>.`;
+  }
 });
 
 async function refreshSessionUI(session) {
