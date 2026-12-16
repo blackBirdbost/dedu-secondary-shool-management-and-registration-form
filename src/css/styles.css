@@ -22,6 +22,7 @@ body {
   line-height: 1.5;
 }
 
+/* Attractive 3-Color Header (Navy + Gold + Teal) */
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -29,8 +30,10 @@ body {
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  background: var(--primary);
+  background: linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 60%, #0f766e 100%);
   color: #ffffff;
+  border-bottom: 3px solid #f59e0b;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
 }
 
 .brand {
@@ -40,30 +43,55 @@ body {
 }
 
 .brand-badge {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.16);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  color: #1e1b4b;
+  border: 2px solid #2dd4bf;
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 16px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .brand-title {
   font-weight: 700;
   font-size: 17px;
+  color: #fde68a;
 }
 
 .brand-subtitle {
   font-size: 12px;
-  opacity: 0.9;
+  font-weight: 500;
+  color: #99f6e4;
 }
 
 .session-bar {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topbar .pill {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border: 1px solid #fbbf24;
+}
+
+.topbar .btn-ghost {
+  background: rgba(20, 184, 166, 0.2);
+  color: #ccfbf1;
+  border: 1px solid #2dd4bf;
+}
+
+.topbar .btn-ghost:hover {
+  background: #14b8a6;
+  color: #042f2e;
+  border-color: #5eead4;
 }
 
 .container {
@@ -138,119 +166,6 @@ h1, h2 {
 
 .tab-panel.active {
   display: block;
-}
-
-/* 3-Band Dashboard Style: Top Red, Middle White, Bottom Bright Black + Red */
-#tab-director {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  padding: 0;
-  overflow: hidden;
-}
-
-#tab-director > h2,
-#tab-director > #director-gate {
-  margin-left: 20px;
-  margin-right: 20px;
-}
-
-#tab-director > h2 {
-  margin-top: 20px;
-}
-
-#tab-director > #director-gate {
-  margin-bottom: 16px;
-}
-
-#director-workbench {
-  gap: 0;
-}
-
-/* Band 1 (Top): Red */
-#director-workbench > .subcard:nth-child(1),
-#director-workbench > .subcard:nth-child(2) {
-  background: #dc2626;
-  color: #ffffff;
-  border-color: #991b1b;
-  border-radius: 0;
-  margin-top: 0;
-  padding: 18px 20px;
-}
-
-#director-workbench > .subcard:nth-child(1) .subcard-title,
-#director-workbench > .subcard:nth-child(2) .subcard-title,
-#director-workbench > .subcard:nth-child(1) .field,
-#director-workbench > .subcard:nth-child(2) .field {
-  color: #ffffff;
-}
-
-#director-workbench > .subcard:nth-child(1) .list-item,
-#director-workbench > .subcard:nth-child(2) .list-item {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: #fca5a5;
-}
-
-/* Band 2 (Middle): White */
-#director-workbench > .subcard:nth-child(3),
-#director-workbench > .subcard:nth-child(4) {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: #e2e8f0;
-  border-radius: 0;
-  margin-top: 0;
-  padding: 18px 20px;
-}
-
-#director-workbench > .subcard:nth-child(3) .subcard-title,
-#director-workbench > .subcard:nth-child(4) .subcard-title {
-  color: #0f172a;
-}
-
-/* Band 3 (Bottom): Bright Black + Red */
-#director-workbench > .subcard:nth-child(5),
-#director-workbench > .subcard:nth-child(6),
-#director-workbench > #director-output {
-  background: #09090b;
-  color: #ffffff;
-  border-color: #ef4444;
-  border-radius: 0;
-  margin-top: 0;
-  padding: 18px 20px;
-}
-
-#director-workbench > .subcard:nth-child(5) .subcard-title,
-#director-workbench > .subcard:nth-child(6) .subcard-title,
-#director-workbench > .subcard:nth-child(5) .field,
-#director-workbench > .subcard:nth-child(6) .field {
-  color: #ffffff;
-}
-
-#director-workbench > .subcard:nth-child(5) .btn-primary,
-#director-workbench > .subcard:nth-child(6) .btn-primary {
-  background: #ef4444;
-  color: #ffffff;
-  border-color: #ef4444;
-}
-
-#director-workbench > .subcard:nth-child(5) .btn-primary:hover,
-#director-workbench > .subcard:nth-child(6) .btn-primary:hover {
-  background: #dc2626;
-  border-color: #dc2626;
-}
-
-#director-workbench > .subcard:nth-child(5) .btn-secondary,
-#director-workbench > .subcard:nth-child(6) .btn-secondary {
-  background: #18181b;
-  color: #fca5a5;
-  border: 1px solid #ef4444;
-}
-
-#director-workbench > .subcard:nth-child(5) .list-item,
-#director-workbench > .subcard:nth-child(6) .list-item {
-  background: #111115;
-  color: #f4f4f5;
-  border-color: #ef4444;
 }
 
 .stack-form {
