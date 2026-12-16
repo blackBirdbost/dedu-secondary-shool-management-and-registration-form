@@ -79,8 +79,9 @@ let loadedAssessments = [];
 let loadedRosterRows = [];
 
 function setStatus(text, ok = false) {
+  if (!pill) return;
   pill.textContent = text;
-  pill.className = `status-pill ${ok ? "status-ok" : "status-pending"}`;
+  pill.className = ok ? "status-pill status-ok" : "status-pill status-pending";
 }
 
 function toggleBlock(el, show, displayType = "block") {
@@ -118,8 +119,8 @@ async function loadSchoolSettings() {
     .maybeSingle();
 
   if (!error && data) {
-    if (data.school_name) titleEl.textContent = data.school_name;
-    if (data.greeting_text) greetingEl.textContent = data.greeting_text;
+    if (data.school_name && titleEl) titleEl.textContent = data.school_name;
+    if (data.greeting_text && greetingEl) greetingEl.textContent = data.greeting_text;
   }
 }
 
@@ -128,7 +129,7 @@ async function populateRegistrationForm() {
 
   regYearSelect.innerHTML = "";
   if (regConfig.years.length === 0) {
-    regYearSelect.innerHTML = `<option value="">No academic year configured yet</option>`;
+    regYearSelect.innerHTML = '<option value="">No academic year configured yet</option>';
   } else {
     regConfig.years.forEach((y) => {
       const opt = document.createElement("option");
@@ -139,7 +140,7 @@ async function populateRegistrationForm() {
     });
   }
 
-  regPrevGrade.innerHTML = `<option value="">None / Incoming</option>`;
+  regPrevGrade.innerHTML = '<option value="">None / Incoming</option>';
   regReqGrade.innerHTML = "";
   regConfig.grades.forEach((g) => {
     const prevOpt = document.createElement("option");
@@ -167,7 +168,7 @@ function syncStreamAndSections() {
   }
 
   const selectedYearId = regYearSelect.value;
-  regSection.innerHTML = `<option value="">Auto / Any Active Section</option>`;
+  regSection.innerHTML = '<option value="">Auto / Any Active Section</option>';
   regConfig.sections
     .filter((s) => String(s.grade_id) === String(selectedGradeId) && (!selectedYearId || s.academic_year_id === selectedYearId))
     .forEach((sec) => {
@@ -201,7 +202,7 @@ checkDupBtn?.addEventListener("click", async () => {
     phone: regPhone.value,
     email: regEmail.value
   });
-  regOutput.innerHTML = `<strong>Duplicate Check:</strong> ${res.flagged ? "FLAGGED" : "CLEAR"} — ${res.reason}`;
+  regOutput.innerHTML = `<strong>Duplicate Check:</strong> ${res.flagged ? "FLAGGED" : "CLEAR"} - ${res.reason}`;
 });
 
 regForm?.addEventListener("submit", async (event) => {
@@ -271,7 +272,7 @@ async function loadAcademicsView() {
     loadedAssignments = res.assignments;
     teacherAssignmentSelect.innerHTML = "";
     if (loadedAssignments.length === 0) {
-      teacherAssignmentSelect.innerHTML = `<option value="">No teaching assignments assigned yet</option>`;
+      teacherAssignmentSelect.innerHTML = '<option value="">No teaching assignments assigned yet</option>';
       rosterMarksList.innerHTML = "";
       acadOutput.textContent = "No class/subject assignments found for your account yet.";
       return;
@@ -284,7 +285,7 @@ async function loadAcademicsView() {
       const gradeName = a.grades?.name || `Grade ${a.grade_id}`;
       const secCode = a.sections?.code || "";
       const subjName = a.subjects?.name || "";
-      opt.textContent = `${yearLabel} — ${gradeName} ${secCode} — ${subjName}`;
+      opt.textContent = `${yearLabel} - ${gradeName} ${secCode} - ${subjName}`;
       teacherAssignmentSelect.appendChild(opt);
     });
 
@@ -293,7 +294,7 @@ async function loadAcademicsView() {
   }
 
   acadEyebrow.textContent = "Student Academic Record";
-  acadHeading.textContent = "Grade 9–12 Enrollment & Results History";
+  acadHeading.textContent = "Grade 9-12 Enrollment & Results History";
   acadLead.textContent = "Multi-year longitudinal record across every grade and section you have attended.";
   toggleBlock(teacherWorkbench, false);
   toggleBlock(studentHistoryBox, true, "flex");
@@ -329,7 +330,7 @@ async function loadAcademicsView() {
               `<div class="subject-line"><span>${r.subjects?.name || "Subject"} (${r.term_label})</span><strong>${r.weighted_score} ${r.section_rank ? `• Sec #${r.section_rank}` : ""}</strong></div>`
           )
           .join("")
-      : `<div class="subject-line"><span>No subject totals published yet</span><span>—</span></div>`;
+      : '<div class="subject-line"><span>No subject totals published yet</span><span>—</span></div>';
 
     card.innerHTML = `
       <div class="history-head">
@@ -359,7 +360,7 @@ async function refreshAssessmentsAndRoster() {
   loadedAssessments = assessRes.assessments;
   teacherAssessmentSelect.innerHTML = "";
   if (loadedAssessments.length === 0) {
-    teacherAssessmentSelect.innerHTML = `<option value="">Create an assessment above first</option>`;
+    teacherAssessmentSelect.innerHTML = '<option value="">Create an assessment above first</option>';
   } else {
     loadedAssessments.forEach((as) => {
       const opt = document.createElement("option");
@@ -387,7 +388,7 @@ async function refreshRosterInputs() {
   rosterMarksList.innerHTML = "";
 
   if (loadedRosterRows.length === 0) {
-    rosterMarksList.innerHTML = `<div class="roster-row"><span class="roster-sub">No enrolled students in this section yet.</span></div>`;
+    rosterMarksList.innerHTML = '<div class="roster-row"><span class="roster-sub">No enrolled students in this section yet.</span></div>';
     acadOutput.textContent = "Section roster is empty.";
     return;
   }
