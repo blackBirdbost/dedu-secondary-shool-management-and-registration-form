@@ -1,29 +1,44 @@
-publishRankingsBtn?.addEventListener("click", async () => {
-  directorLeaderboard.textContent = "Approving marks and computing rankings...";
-  const res = await computeAndPublishRankings({
-    academicYearId: rankYearSelect.value,
-    gradeId: rankGradeSelect.value,
-    termLabel: rankTermSelect.value,
-    actorUserId: currentSession?.user?.id
-  });
+async function handleLoginSubmit(event) {
+  if (event) event.preventDefault();
+  if (!loginOutput) return;
 
-  if (!res.ok) {
-    directorLeaderboard.textContent = `Ranking error: ${res.error}`;
-    return;
+  loginOutput.textContent = "Signing in...";
+
+  try {
+    const identifier = String(loginIdentifier?.value || "").trim().toLowerCase();
+    const password = String(loginPassword?.value || "");
+
+    if (!identifier || !password) {
+      loginOutput.textContent = "Please enter both your username/email and password.";
+      return;
+    }
+
+    let emailToUse = identifier;
+
+    if (!identifier.includes("@") || identifier.startsWith("deduhababosecondary@")) {
+      const resolved = await resolveLoginEmail(identifier);
+      if (!resolved) {
+        loginOutput.textContent = `Username "${identifier}" was not found. Check your username or password.`;
+        return;
+      }
+      emailToUse = resolved;
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailToUse,
+      password
+    });
+
+    if (error) {
+      loginOutput.textContent = `Sign-in failed: ${error.message}`;
+      return;
+    }
+
+    loginOutput.innerHTML = `<strong>Signed in:</strong> ${escapeHtml(data?.user?.email || emailToUse)}`;
+    await refreshSessionUI(data.session);
+  } catch (err) {
+    loginOutput.textContent = `Sign-in error: ${err?.message || String(err)}`;
   }
+}
 
-  directorLeaderboard.innerHTML = res.leaderboard
-    .map((row) => {
-      const streamBadge =
-        row.stream && row.stream !== "none"
-          ? ` • ${escapeHtml(row.stream.replaceAll("_", " "))} Rank #${row.streamRank}`
-          : "";
-      return `
-      <div class="list-item">
-        <strong>Grade Rank #${row.rank}</strong> (Section Rank #${row.sectionRank}${streamBadge}) • <code>${escapeHtml(row.studentCode)}</code> — ${escapeHtml(row.fullName)} • <strong>${row.totalPoints.toFixed(2)} pts</strong>
-      </div>`;
-    })
-    .join("");
-
-  directorOutput.innerHTML = `<strong>Rankings Published!</strong> Approved ${res.approvedCount} mark row(s).`;
-});
+loginForm?.addEventListener("submit", handleLoginSubmit);
