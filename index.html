@@ -17,7 +17,7 @@
           <h1 id="school-title" class="brand-title">Dedu Secondary School</h1>
         </div>
       </div>
-      <span id="env-status" class="status-pill status-pending">Step 5 Ready</span>
+      <span id="env-status" class="status-pill status-pending">Step 6 Ready</span>
     </header>
 
     <main id="main-content" class="main-container">
@@ -223,11 +223,88 @@
       </section>
 
       <section id="view-director" class="card view-panel" hidden>
-        <span class="eyebrow">Step 6 Next</span>
-        <h2>Director Approvals, Rankings & PDFs</h2>
+        <span class="eyebrow">Director Command Center</span>
+        <h2>Approvals, DEDU IDs, Rankings & Printable Records</h2>
         <p class="lead">
-          Application approval with permanent DEDU-YYYY-NNNN IDs, competition ranks, and printable records arrive in Step 6.
+          Approve applications with permanent DEDU-YYYY-NNNN student IDs, compute standings, and print records.
         </p>
+
+        <div id="director-workbench" hidden>
+          <div class="subcard">
+            <h3 class="subcard-title">1. Academic Year & Section Setup</h3>
+            <form id="year-setup-form" class="stack-form">
+              <div class="grid-2">
+                <label class="field">
+                  <span>Year Label</span>
+                  <input id="year-label-input" type="text" class="control" placeholder="2026/2027" required />
+                </label>
+                <label class="field">
+                  <span>Set Active</span>
+                  <select id="year-active-select" class="control">
+                    <option value="true">Active Year</option>
+                    <option value="false">Inactive</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Start Date</span>
+                  <input id="year-start-input" type="date" class="control" value="2026-09-11" required />
+                </label>
+                <label class="field">
+                  <span>End Date</span>
+                  <input id="year-end-input" type="date" class="control" value="2027-06-30" required />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-gold">Save Academic Year</button>
+            </form>
+
+            <form id="section-setup-form" class="stack-form" style="margin-top: 12px;">
+              <div class="grid-2">
+                <label class="field">
+                  <span>Grade</span>
+                  <select id="sec-grade-select" class="control"></select>
+                </label>
+                <label class="field">
+                  <span>Section Letter</span>
+                  <input id="sec-code-input" type="text" maxlength="1" class="control" placeholder="A" required />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-ghost">Create Section</button>
+            </form>
+          </div>
+
+          <div class="subcard">
+            <h3 class="subcard-title">2. Pending Applications & DEDU-YYYY-NNNN Approval</h3>
+            <div id="director-apps-list" class="roster-list"></div>
+          </div>
+
+          <div class="subcard">
+            <h3 class="subcard-title">3. Mark Approval & Competition Rankings</h3>
+            <div class="grid-2">
+              <label class="field">
+                <span>Grade</span>
+                <select id="rank-grade-select" class="control"></select>
+              </label>
+              <label class="field">
+                <span>Term</span>
+                <select id="rank-term-select" class="control">
+                  <option value="Term 1">Term 1</option>
+                  <option value="Term 2">Term 2</option>
+                </select>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="btn-compute-ranks" type="button" class="btn btn-primary">Approve Marks & Rank</button>
+              <button id="btn-print-record" type="button" class="btn btn-gold">Print / Save PDF</button>
+            </div>
+            <div id="director-leaderboard" class="roster-list"></div>
+          </div>
+        </div>
+
+        <div id="director-output" class="output-box" aria-live="polite">
+          Sign in with a Director account to load approvals and rankings.
+        </div>
       </section>
     </main>
 
