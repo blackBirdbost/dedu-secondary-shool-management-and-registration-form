@@ -1,244 +1,244 @@
-import { supabase } from "./supabaseClient.js";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3b2c" />
+  <title>Dedu Secondary School — Registration & Academic Management</title>
+  <link rel="stylesheet" href="./src/styles/app.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="brand-badge">DEDU v3.0</span>
+        <div class="brand-text">
+          <p id="school-greeting" class="greeting-om">Baga Nagaan Gara Galmee Barattootaa Daduutti Nagaan Dhuftan!</p>
+          <h1 id="school-title" class="brand-title">Dedu Secondary School</h1>
+        </div>
+      </div>
+      <span id="env-status" class="status-pill status-pending">Step 5 Ready</span>
+    </header>
 
-const CATEGORY_LABELS = {
-  quiz_1: "Quiz 1",
-  quiz_2: "Quiz 2",
-  quiz_3: "Quiz 3",
-  mid_exam: "Mid Exam",
-  final_exam: "Final Exam",
-  assignment: "Assignment",
-  practical: "Practical",
-  project: "Project"
-};
+    <main id="main-content" class="main-container">
+      <section id="view-home" class="card view-panel">
+        <span class="eyebrow">Supabase Auth & Database</span>
+        <h2>Sign In & Verify Live Database</h2>
+        <p class="lead">
+          Sign in with your existing Supabase account to verify your role profile, load school settings, and manage records.
+        </p>
 
-export async function getCurrentActorContext() {
-  const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
-  if (sessionErr || !sessionData.session?.user) {
-    return { user: null, role: null, profile: null };
-  }
-  const user = sessionData.session.user;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, role, full_name, is_active")
-    .eq("id", user.id)
-    .maybeSingle();
+        <form id="login-form" class="stack-form">
+          <label class="field">
+            <span>Email Address</span>
+            <input id="login-email" type="email" class="control" required autocomplete="email" placeholder="user@dedu.edu.et" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="login-password" type="password" class="control" required autocomplete="current-password" placeholder="Enter password" />
+          </label>
+          <div class="btn-row">
+            <button id="btn-login" type="submit" class="btn btn-primary">Sign In</button>
+            <button id="btn-logout" type="button" class="btn btn-ghost">Sign Out</button>
+            <button id="btn-verify-db" type="button" class="btn btn-gold">Verify Live DB</button>
+          </div>
+        </form>
 
-  return {
-    user,
-    role: profile?.role || "student",
-    profile
-  };
-}
+        <div id="test-output" class="output-box" aria-live="polite">
+          Sign in with an existing Supabase user account, then tap "Verify Live DB".
+        </div>
+      </section>
 
-export async function fetchTeacherAssignments(userId, role) {
-  let query = supabase
-    .from("teacher_assignments")
-    .select(`
-      id,
-      academic_year_id,
-      grade_id,
-      section_id,
-      subject_id,
-      academic_years ( id, label, is_active ),
-      grades ( id, name ),
-      sections ( id, code ),
-      subjects ( id, code, name, stream ),
-      teachers!inner ( id, user_id, staff_code )
-    `);
+      <section id="view-register" class="card view-panel" hidden>
+        <span class="eyebrow">Student Admission Application</span>
+        <h2>Student Registration Form</h2>
+        <p class="lead">
+          Enter student details, preview your profile photo before upload, and check for duplicate identities.
+        </p>
 
-  if (role !== "director") {
-    query = query.eq("teachers.user_id", userId);
-  }
+        <form id="register-form" class="stack-form" novalidate>
+          <label class="field">
+            <span>Academic Year</span>
+            <select id="reg-year" class="control"></select>
+          </label>
 
-  const { data, error } = await query;
-  if (error) {
-    return { ok: false, error: error.message, assignments: [] };
-  }
-  return { ok: true, assignments: data || [] };
-}
+          <label class="field">
+            <span>First Name</span>
+            <input id="reg-first-name" type="text" class="control" required placeholder="e.g., Gemechu" />
+          </label>
 
-export async function fetchAssessmentsForAssignment(assignmentId) {
-  const { data, error } = await supabase
-    .from("assessments")
-    .select("id, title, category, max_mark, weight_percent, term_label, created_at")
-    .eq("teacher_assignment_id", assignmentId)
-    .order("created_at", { ascending: true });
+          <label class="field">
+            <span>Last Name</span>
+            <input id="reg-last-name" type="text" class="control" required placeholder="e.g., Tadesse" />
+          </label>
 
-  if (error) {
-    return { ok: false, error: error.message, assessments: [] };
-  }
-  return { ok: true, assessments: data || [] };
-}
+          <label class="field">
+            <span>Mother's Full Name</span>
+            <input id="reg-mother-name" type="text" class="control" placeholder="e.g., Aster Bekele" />
+          </label>
 
-export async function createTeacherAssessment(payload) {
-  const title = String(payload.title || "").trim();
-  const maxMark = Number(payload.maxMark);
-  const weightPercent = Number(payload.weightPercent);
+          <label class="field">
+            <span>Gender</span>
+            <select id="reg-gender" class="control">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </label>
 
-  if (!payload.assignmentId) {
-    return { ok: false, error: "Select a class assignment first." };
-  }
-  if (!title) {
-    return { ok: false, error: "Assessment title is required." };
-  }
-  if (!Number.isFinite(maxMark) || maxMark <= 0) {
-    return { ok: false, error: "Max mark must be greater than 0." };
-  }
-  if (!Number.isFinite(weightPercent) || weightPercent <= 0 || weightPercent > 100) {
-    return { ok: false, error: "Weight % must be between 1 and 100." };
-  }
+          <label class="field">
+            <span>Phone Number</span>
+            <input id="reg-phone" type="tel" class="control" placeholder="+251911223344 or 0911223344" />
+          </label>
 
-  const { data, error } = await supabase
-    .from("assessments")
-    .insert({
-      teacher_assignment_id: payload.assignmentId,
-      title,
-      category: payload.category || "quiz_1",
-      max_mark: maxMark,
-      weight_percent: weightPercent,
-      term_label: payload.termLabel || "Term 1"
-    })
-    .select("id, title, category, max_mark, weight_percent, term_label")
-    .single();
+          <label class="field">
+            <span>Email Address</span>
+            <input id="reg-email" type="email" class="control" placeholder="student@example.com" />
+          </label>
 
-  if (error) {
-    return { ok: false, error: error.message };
-  }
-  return { ok: true, assessment: data };
-}
+          <label class="field">
+            <span>Previous Grade</span>
+            <select id="reg-prev-grade" class="control">
+              <option value="">None / Incoming</option>
+            </select>
+          </label>
 
-export async function fetchSectionRosterWithMarks(assignment, assessmentId) {
-  const { data: enrollments, error: enrErr } = await supabase
-    .from("enrollments")
-    .select(`
-      id,
-      student_id,
-      grade_id,
-      section_id,
-      stream,
-      status,
-      students ( id, student_code, first_name, last_name, gender )
-    `)
-    .eq("academic_year_id", assignment.academic_year_id)
-    .eq("grade_id", assignment.grade_id)
-    .eq("section_id", assignment.section_id);
+          <label class="field">
+            <span>Requested Grade</span>
+            <select id="reg-req-grade" class="control"></select>
+          </label>
 
-  if (enrErr) {
-    return { ok: false, error: enrErr.message, rows: [] };
-  }
+          <label id="stream-wrapper" class="field" hidden>
+            <span>Stream Track (Grades 11–12)</span>
+            <select id="reg-stream" class="control">
+              <option value="none">Select stream</option>
+              <option value="natural_science">Natural Science</option>
+              <option value="social_science">Social Science</option>
+            </select>
+          </label>
 
-  let marksByEnrollment = new Map();
-  if (assessmentId) {
-    const { data: marks, error: markErr } = await supabase
-      .from("student_marks")
-      .select("id, enrollment_id, mark, status")
-      .eq("assessment_id", assessmentId);
+          <label class="field">
+            <span>Preferred Section (Optional)</span>
+            <select id="reg-section" class="control">
+              <option value="">Auto / Any Active Section</option>
+            </select>
+          </label>
 
-    if (markErr) {
-      return { ok: false, error: markErr.message, rows: [] };
-    }
-    (marks || []).forEach((m) => marksByEnrollment.set(m.enrollment_id, m));
-  }
+          <label class="field">
+            <span>Profile Photo (JPG, PNG, WebP — Max 2 MB)</span>
+            <input id="reg-photo" type="file" class="control file-control" accept="image/jpeg,image/png,image/webp" />
+          </label>
 
-  const rows = (enrollments || [])
-    .map((e) => ({
-      enrollmentId: e.id,
-      studentCode: e.students?.student_code || "—",
-      fullName: `${e.students?.first_name || ""} ${e.students?.last_name || ""}`.trim(),
-      gender: e.students?.gender || "",
-      existingMark: marksByEnrollment.get(e.id) || null
-    }))
-    .sort((a, b) => a.fullName.localeCompare(b.fullName));
+          <div id="photo-preview-box" class="photo-box" hidden>
+            <img id="photo-preview-img" alt="Selected profile photo preview" class="photo-thumb" />
+            <span id="photo-preview-meta" class="photo-meta"></span>
+          </div>
 
-  return { ok: true, rows };
-}
+          <div class="btn-row">
+            <button id="btn-check-dup" type="button" class="btn btn-ghost">Check Duplicate</button>
+            <button id="btn-submit-reg" type="submit" class="btn btn-primary">Submit Application</button>
+          </div>
+        </form>
 
-export async function saveStudentMarksBatch({ assessment, entries, submitStatus, userId }) {
-  const maxMark = Number(assessment.max_mark);
-  const validRows = [];
+        <div id="reg-output" class="output-box" aria-live="polite">
+          Complete the form and tap "Submit Application".
+        </div>
+      </section>
 
-  for (const item of entries) {
-    if (item.rawValue === "" || item.rawValue === null || item.rawValue === undefined) {
-      continue;
-    }
-    const num = Number(item.rawValue);
-    if (!Number.isFinite(num) || num < 0 || num > maxMark) {
-      return {
-        ok: false,
-        error: `Invalid mark "${item.rawValue}" for ${item.fullName}. Must be between 0 and ${maxMark}.`
-      };
-    }
-    validRows.push({
-      assessment_id: assessment.id,
-      enrollment_id: item.enrollmentId,
-      mark: num,
-      status: submitStatus,
-      entered_by: userId,
-      updated_at: new Date().toISOString()
-    });
-  }
+      <section id="view-academics" class="card view-panel" hidden>
+        <span id="acad-eyebrow" class="eyebrow">Academics & Marks</span>
+        <h2 id="acad-heading">Teacher Marks & Student History</h2>
+        <p id="acad-lead" class="lead">
+          Sign in to load your scoped teacher markbook or your Grade 9–12 academic history.
+        </p>
 
-  if (validRows.length === 0) {
-    return { ok: false, error: "Enter at least one mark before saving." };
-  }
+        <div id="teacher-workbench" hidden>
+          <label class="field">
+            <span>Assigned Class & Subject</span>
+            <select id="teacher-assignment-select" class="control"></select>
+          </label>
 
-  const { error } = await supabase
-    .from("student_marks")
-    .upsert(validRows, { onConflict: "assessment_id,enrollment_id" });
+          <div class="subcard">
+            <h3 class="subcard-title">1. Create Assessment</h3>
+            <form id="assessment-form" class="stack-form">
+              <label class="field">
+                <span>Assessment Title</span>
+                <input id="assess-title" type="text" class="control" required placeholder="e.g., Mid-Term Exam" />
+              </label>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Category</span>
+                  <select id="assess-category" class="control">
+                    <option value="quiz_1">Quiz 1</option>
+                    <option value="quiz_2">Quiz 2</option>
+                    <option value="quiz_3">Quiz 3</option>
+                    <option value="mid_exam">Mid Exam</option>
+                    <option value="final_exam">Final Exam</option>
+                    <option value="assignment">Assignment</option>
+                    <option value="practical">Practical</option>
+                    <option value="project">Project</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Term</span>
+                  <select id="assess-term" class="control">
+                    <option value="Term 1">Term 1</option>
+                    <option value="Term 2">Term 2</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Max Mark</span>
+                  <input id="assess-max" type="number" step="0.01" min="1" max="1000" class="control" value="20" required />
+                </label>
+                <label class="field">
+                  <span>Weight %</span>
+                  <input id="assess-weight" type="number" step="0.01" min="1" max="100" class="control" value="20" required />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-gold">Add Assessment</button>
+            </form>
+          </div>
 
-  if (error) {
-    return { ok: false, error: error.message };
-  }
+          <div class="subcard">
+            <h3 class="subcard-title">2. Enter Section Marks</h3>
+            <label class="field">
+              <span>Select Assessment</span>
+              <select id="teacher-assessment-select" class="control"></select>
+            </label>
+            <div id="roster-marks-list" class="roster-list"></div>
+            <div class="btn-row">
+              <button id="btn-save-draft" type="button" class="btn btn-ghost">Save Draft</button>
+              <button id="btn-submit-marks" type="button" class="btn btn-primary">Submit for Approval</button>
+            </div>
+          </div>
+        </div>
 
-  return { ok: true, count: validRows.length };
-}
+        <div id="student-history-box" class="history-stack" hidden></div>
 
-export async function fetchStudentAcademicHistory(userId) {
-  const { data: student, error: stuErr } = await supabase
-    .from("students")
-    .select("id, student_code, first_name, last_name, gender")
-    .eq("user_id", userId)
-    .maybeSingle();
+        <div id="acad-output" class="output-box" aria-live="polite">
+          Tap "Marks" after signing in to load your academic records.
+        </div>
+      </section>
 
-  if (stuErr) {
-    return { ok: false, error: stuErr.message };
-  }
-  if (!student) {
-    return { ok: true, student: null, history: [] };
-  }
+      <section id="view-director" class="card view-panel" hidden>
+        <span class="eyebrow">Step 6 Next</span>
+        <h2>Director Approvals, Rankings & PDFs</h2>
+        <p class="lead">
+          Application approval with permanent DEDU-YYYY-NNNN IDs, competition ranks, and printable records arrive in Step 6.
+        </p>
+      </section>
+    </main>
 
-  const { data: enrollments, error: enrErr } = await supabase
-    .from("enrollments")
-    .select(`
-      id,
-      grade_id,
-      stream,
-      status,
-      academic_years ( id, label, start_date ),
-      grades ( id, name ),
-      sections ( id, code ),
-      promotion_records ( overall_average, outcome, justification ),
-      academic_results (
-        id,
-        term_label,
-        weighted_score,
-        is_approved,
-        section_rank,
-        grade_rank,
-        school_rank,
-        subjects ( id, code, name )
-      )
-    `)
-    .eq("student_id", student.id);
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-tab="home">Home</button>
+      <button type="button" class="nav-btn" data-tab="register">Apply</button>
+      <button type="button" class="nav-btn" data-tab="academics">Marks</button>
+      <button type="button" class="nav-btn" data-tab="director">Director</button>
+    </nav>
+  </div>
 
-  if (enrErr) {
-    return { ok: false, error: enrErr.message };
-  }
-
-  const sorted = (enrollments || []).sort((a, b) => Number(a.grade_id) - Number(b.grade_id));
-  return { ok: true, student, history: sorted };
-}
-
-export function formatCategory(cat) {
-  return CATEGORY_LABELS[cat] || cat;
-}
+  <script type="module" src="./src/js/auth.js"></script>
+</body>
+</html>
