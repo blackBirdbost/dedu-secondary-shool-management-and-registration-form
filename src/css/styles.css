@@ -260,37 +260,76 @@ body {
 
 .subcard-title,
 #student-profile-card .subcard-title {
-  margin: 0 0 12px;
-  padding-bottom: 8px;
-  font-size: 16.5px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 17px;
   font-weight: 800;
-  color: #1e3a8a;
-  border-bottom: 1px solid #e2e8f0;
+  color: #1e1b4b;
+  background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%);
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #0f766e;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+/* Organized Key-Value Information Tiles Inside Student Profile */
 #student-profile-card > p {
-  margin: 6px 0;
-  font-size: 14px;
-  line-height: 1.55;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #0f172a;
 }
 
-#student-profile-card > p code {
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #eff6ff;
+@media (max-width: 640px) {
+  #student-profile-card > p {
+    grid-template-columns: 1fr;
+  }
+}
+
+#student-profile-card > p > strong {
+  display: block;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
   color: #1e3a8a;
-  border: 1px solid #bfdbfe;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+#student-profile-card > p > code {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #1e1b4b;
+  color: #fde68a;
   font-weight: 700;
+  font-size: 12.5px;
+}
+
+#student-profile-card > p.muted {
+  color: #1e293b;
 }
 
 #student-contact-form {
   margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1.5px dashed #cbd5e1;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-top: 3px solid #f59e0b;
 }
 
 .motto {
@@ -362,7 +401,11 @@ h1, h2 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
   font-weight: 700;
   color: #1e293b;
 }
@@ -391,7 +434,7 @@ h1, h2 {
 
 input[type="file"].control {
   padding: 7px 10px;
-  background: #f8fafc;
+  background: #ffffff;
   border-style: dashed;
   border-color: #94a3b8;
   font-size: 13.5px;
@@ -469,13 +512,13 @@ input[type="file"].control::file-selector-button:hover {
 /* Framed Status & Information Output Box */
 .output-box {
   margin-top: 14px;
-  padding: 13px 15px;
-  border-radius: 11px;
+  padding: 14px 16px;
+  border-radius: 12px;
   background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
-  border: 1px solid #bfdbfe;
-  border-left: 4px solid #0f766e;
+  border: 1.5px solid #bfdbfe;
+  border-left: 5px solid #0f766e;
   font-size: 14px;
-  box-shadow: 0 3px 10px -8px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.25);
 }
 
 .stack-list {
@@ -484,14 +527,40 @@ input[type="file"].control::file-selector-button:hover {
   gap: 10px;
 }
 
-/* Framed Record & List Cards */
+/* Organized Framed Record & List Cards */
 .list-item {
   padding: 14px 16px;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #f59e0b;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #f59e0b;
   border-radius: 12px;
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 5px 14px -8px rgba(15, 23, 42, 0.2);
+}
+
+.list-item > div:first-child {
+  font-size: 14.5px;
+  color: #0f172a;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.list-item > div + div {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.list-item code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e0e7ff;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-size: 12.5px;
 }
 
 .pill {
