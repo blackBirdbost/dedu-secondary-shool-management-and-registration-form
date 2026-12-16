@@ -14,6 +14,14 @@ import {
   fetchStudentAcademicHistory,
   formatCategory
 } from "./academics.js";
+import {
+  fetchDirectorOverview,
+  createAcademicYear,
+  createSection,
+  approveApplication,
+  rejectApplication,
+  computeAndPublishRankings
+} from "./director.js";
 
 const form = document.getElementById("login-form");
 const emailInput = document.getElementById("login-email");
@@ -72,11 +80,29 @@ const submitMarksBtn = document.getElementById("btn-submit-marks");
 const studentHistoryBox = document.getElementById("student-history-box");
 const acadOutput = document.getElementById("acad-output");
 
+const directorWorkbench = document.getElementById("director-workbench");
+const yearSetupForm = document.getElementById("year-setup-form");
+const yearLabelInput = document.getElementById("year-label-input");
+const yearActiveSelect = document.getElementById("year-active-select");
+const yearStartInput = document.getElementById("year-start-input");
+const yearEndInput = document.getElementById("year-end-input");
+const sectionSetupForm = document.getElementById("section-setup-form");
+const secGradeSelect = document.getElementById("sec-grade-select");
+const secCodeInput = document.getElementById("sec-code-input");
+const directorAppsList = document.getElementById("director-apps-list");
+const rankGradeSelect = document.getElementById("rank-grade-select");
+const rankTermSelect = document.getElementById("rank-term-select");
+const computeRanksBtn = document.getElementById("btn-compute-ranks");
+const printRecordBtn = document.getElementById("btn-print-record");
+const directorLeaderboard = document.getElementById("director-leaderboard");
+const directorOutput = document.getElementById("director-output");
+
 let regConfig = null;
 let actorContext = { user: null, role: null, profile: null };
 let loadedAssignments = [];
 let loadedAssessments = [];
 let loadedRosterRows = [];
+let directorData = null;
 
 function setStatus(text, ok = false) {
   if (!pill) return;
@@ -102,6 +128,9 @@ function switchTab(tabName) {
   }
   if (tabName === "academics") {
     loadAcademicsView();
+  }
+  if (tabName === "director") {
+    loadDirectorView();
   }
 }
 
@@ -489,6 +518,200 @@ async function handleSaveMarks(submitStatus) {
 
 saveDraftBtn?.addEventListener("click", () => handleSaveMarks("draft"));
 submitMarksBtn?.addEventListener("click", () => handleSaveMarks("submitted"));
+
+async function loadDirectorView() {
+  actorContext = await getCurrentActorContext();
+  if (!actorContext.user) {
+    toggleBlock(directorWorkbench, false);
+    directorOutput.textContent = "Sign in on the Home tab first.";
+    return;
+  }
+
+  if (actorContext.role !== "director") {
+    toggleBlock(directorWorkbench, false);
+    directorOutput.textContent = `Current role is "${actorContext.role}". Director access is required here.`;
+    return;
+  }
+
+  toggleBlock(directorWorkbench, true);
+  const overview = await fetchDirectorOverview();
+  if (!overview.ok) {
+    directorOutput.textContent = `Director load error: ${overview.error}`;
+    return;
+  }
+
+  directorData = overview;
+
+  secGradeSelect.innerHTML = "";
+  rankGradeSelect.innerHTML = "";
+  overview.grades.forEach((g) => {
+    const opt1 = document.createElement("option");
+    opt1.value = g.id;
+    opt1.textContent = g.name;
+    secGradeSelect.appendChild(opt1);
+
+    const opt2 = document.createElement("option");
+    opt2.value = g.id;
+    opt2.textContent = g.name;
+    rankGradeSelect.appendChild(opt2);
+  });
+
+  renderDirectorApplications();
+  setStatus("Step 6 Ready", true);
+  directorOutput.innerHTML = `<strong>Enrolled Students:</strong> ${overview.students.length} • <strong>Applications:</strong> ${overview.applications.length}`;
+}
+
+function renderDirectorApplications() {
+  if (!directorData) return;
+  const pendingApps = directorData.applications.filter((a) => a.status !== "approved_enrolled" && a.status !== "rejected");
+  directorAppsList.innerHTML = "";
+
+  if (pendingApps.length === 0) {
+    directorAppsList.innerHTML = '<div class="roster-row"><span class="roster-sub">No pending applications awaiting approval.</span></div>';
+    return;
+  }
+
+  pendingApps.forEach((app) => {
+    const gradeObj = directorData.grades.find((g) => Number(g.id) === Number(app.requested_grade_id));
+    const matchingSections = directorData.sections.filter(
+      (s) => s.academic_year_id === app.academic_year_id && Number(s.grade_id) === Number(app.requested_grade_id) && s.is_active
+    );
+
+    const sectionOptions = matchingSections.length
+      ? matchingSections.map((s) => `<option value="${s.id}">Section ${s.code}</option>`).join("")
+      : '<option value="">No section yet</option>';
+
+    const row = document.createElement("div");
+    row.className = "roster-row";
+    row.innerHTML = `
+      <div class="roster-info">
+        <span class="roster-name">${app.first_name} ${app.last_name} (${gradeObj?.name || `Grade ${app.requested_grade_id}`})</span>
+        <span class="roster-sub">Status: ${app.status} ${app.duplicate_flagged ? "• DUP FLAGGED" : ""}</span>
+      </div>
+      <select class="control" data-sec-for="${app.id}" style="max-width: 150px;">${sectionOptions}</select>
+      <div class="btn-row" style="flex: 1 1 100%; padding-top: 0;">
+        <button type="button" class="btn btn-primary" data-approve-id="${app.id}">Approve & Assign ID</button>
+        <button type="button" class="btn btn-ghost" data-reject-id="${app.id}">Reject</button>
+      </div>
+    `;
+    directorAppsList.appendChild(row);
+  });
+
+  directorAppsList.querySelectorAll("[data-approve-id]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const appId = btn.dataset.approveId;
+      const app = directorData.applications.find((a) => a.id === appId);
+      const secSel = directorAppsList.querySelector(`[data-sec-for="${appId}"]`);
+      const res = await approveApplication({
+        application: app,
+        sectionId: secSel?.value || null,
+        actorUserId: actorContext.user.id,
+        years: directorData.years,
+        sections: directorData.sections
+      });
+      if (!res.ok) {
+        directorOutput.textContent = res.error;
+        return;
+      }
+      directorOutput.innerHTML = `<strong>Approved!</strong> Assigned permanent ID <strong>${res.studentCode}</strong> to ${app.first_name} ${app.last_name}.`;
+      await loadDirectorView();
+    });
+  });
+
+  directorAppsList.querySelectorAll("[data-reject-id]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const appId = btn.dataset.rejectId;
+      const res = await rejectApplication({
+        applicationId: appId,
+        reason: "Director review decision",
+        actorUserId: actorContext.user.id
+      });
+      if (!res.ok) {
+        directorOutput.textContent = res.error;
+        return;
+      }
+      directorOutput.textContent = "Application marked as rejected.";
+      await loadDirectorView();
+    });
+  });
+}
+
+yearSetupForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await createAcademicYear({
+    label: yearLabelInput.value,
+    startDate: yearStartInput.value,
+    endDate: yearEndInput.value,
+    makeActive: yearActiveSelect.value === "true"
+  });
+  if (!res.ok) {
+    directorOutput.textContent = res.error;
+    return;
+  }
+  yearLabelInput.value = "";
+  directorOutput.innerHTML = `<strong>Academic Year Saved:</strong> ${res.year.label}`;
+  await loadDirectorView();
+});
+
+sectionSetupForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const activeYear = directorData?.years?.find((y) => y.is_active) || directorData?.years?.[0];
+  if (!activeYear) {
+    directorOutput.textContent = "Create an academic year first.";
+    return;
+  }
+  const res = await createSection({
+    academicYearId: activeYear.id,
+    gradeId: secGradeSelect.value,
+    code: secCodeInput.value,
+    capacity: 45
+  });
+  if (!res.ok) {
+    directorOutput.textContent = res.error;
+    return;
+  }
+  secCodeInput.value = "";
+  directorOutput.innerHTML = `<strong>Section Created:</strong> Section ${res.section.code}`;
+  await loadDirectorView();
+});
+
+computeRanksBtn?.addEventListener("click", async () => {
+  const activeYear = directorData?.years?.find((y) => y.is_active) || directorData?.years?.[0];
+  if (!activeYear) {
+    directorOutput.textContent = "No academic year found.";
+    return;
+  }
+  const res = await computeAndPublishRankings({
+    academicYearId: activeYear.id,
+    gradeId: rankGradeSelect.value,
+    termLabel: rankTermSelect.value,
+    actorUserId: actorContext.user.id
+  });
+  if (!res.ok) {
+    directorOutput.textContent = res.error;
+    return;
+  }
+
+  directorLeaderboard.innerHTML = res.leaderboard
+    .map(
+      (item) => `
+      <div class="roster-row">
+        <div class="roster-info">
+          <span class="roster-name">#${item.rank} • ${item.fullName}</span>
+          <span class="roster-sub">${item.studentCode} • Section Rank #${item.sectionRank}</span>
+        </div>
+        <strong>${item.totalPoints} pts</strong>
+      </div>
+    `
+    )
+    .join("");
+
+  directorOutput.innerHTML = `<strong>Rankings Published!</strong> Approved ${res.approvedCount} submitted mark(s).`;
+});
+
+printRecordBtn?.addEventListener("click", () => {
+  window.print();
+});
 
 async function verifyDatabase() {
   const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
