@@ -146,7 +146,7 @@ async function resolveLoginEmail(rawInput) {
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(`RPC resolve_login_email failed: ${error.message}`);
   }
 
   if (typeof data === "string" && data.trim()) return data.trim();
@@ -177,7 +177,7 @@ async function handleLogin(event) {
 
   isSubmittingLogin = true;
   if (loginSubmitBtn) loginSubmitBtn.disabled = true;
-  showStatus(loginOutput, "Signing in...");
+  showStatus(loginOutput, "Step 1/2: Resolving account...");
 
   try {
     let emailToUse = identifier;
@@ -185,11 +185,17 @@ async function handleLogin(event) {
     if (!identifier.includes("@") || identifier.startsWith("deduhababosecondary@")) {
       const resolved = await resolveLoginEmail(identifier);
       if (!resolved) {
-        showStatus(loginOutput, `Username "${identifier}" was not found. Check your username or password.`);
+        showStatus(
+          loginOutput,
+          `Account "${escapeHtml(identifier)}" was not found in resolve_login_email. Verify the user exists in Supabase Auth / profiles.`,
+          true
+        );
         return;
       }
       emailToUse = resolved;
     }
+
+    showStatus(loginOutput, `Step 2/2: Signing in as ${escapeHtml(emailToUse)}...`, true);
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: emailToUse,
@@ -197,14 +203,14 @@ async function handleLogin(event) {
     });
 
     if (error) {
-      showStatus(loginOutput, `Sign-in failed: ${error.message}`);
+      showStatus(loginOutput, `Sign-in failed (${escapeHtml(emailToUse)}): ${escapeHtml(error.message)}`, true);
       return;
     }
 
     showStatus(loginOutput, `<strong>Signed in:</strong> ${escapeHtml(data?.user?.email || emailToUse)}`, true);
     await refreshSessionUI(data.session);
   } catch (err) {
-    showStatus(loginOutput, `Sign-in error: ${err?.message || String(err)}`);
+    showStatus(loginOutput, `Sign-in error: ${escapeHtml(err?.message || String(err))}`, true);
   } finally {
     isSubmittingLogin = false;
     if (loginSubmitBtn) loginSubmitBtn.disabled = false;
@@ -212,14 +218,6 @@ async function handleLogin(event) {
 }
 
 loginForm?.addEventListener("submit", handleLogin);
-loginSubmitBtn?.addEventListener("click", (e) => {
-  if (loginForm && loginForm.getAttribute("novalidate") === null) {
-    // Allow native form submit if valid; fallback if needed
-  }
-  if (!e.defaultPrevented && loginForm && !loginForm.checkValidity()) {
-    loginForm.reportValidity();
-  }
-});
 
 logoutBtn?.addEventListener("click", async () => {
   await supabase.auth.signOut();
@@ -783,3 +781,396 @@ async function loadDirectorView() {
     });
   });
 
+  [secGradeSelect, rankGradeSelect, promoGradeSelect, assignGradeSelect].forEach((sel) => {
+    if (!sel) return;
+    sel.innerHTML = "";
+    overview.grades.forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = g.id;
+      opt.textContent = g.name;
+      sel.appendChild(opt);
+    });
+  });
+
+  if (promoStudentSelect) {
+    promoStudentSelect.innerHTML = "";
+    if (overview.students.length === 0) {
+      promoStudentSelect.innerHTML = '<option value="">No enrolled students yet</option>';
+    } else {
+      overview.students.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.student_code} • ${s.first_name} ${s.last_name}`;
+        promoStudentSelect.appendChild(opt);
+      });
+    }
+  }
+
+  if (assignTeacherSelect) {
+    assignTeacherSelect.innerHTML = "";
+    if (overview.teachers.length === 0) {
+      assignTeacherSelect.innerHTML = '<option value="">No teacher accounts found</option>';
+    } else {
+      overview.teachers.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.staff_code ? `${t.staff_code} (${t.id.slice(0, 6)})` : t.id;
+        assignTeacherSelect.appendChild(opt);
+      });
+    }
+  }
+
+  if (assignSubjectSelect) {
+    assignSubjectSelect.innerHTML = "";
+    if (overview.subjects.length === 0) {
+      assignSubjectSelect.innerHTML = '<option value="">No subjects seeded</option>';
+    } else {
+      overview.subjects.forEach((sub) => {
+        const opt = document.createElement("option");
+        opt.value = sub.id;
+        opt.textContent = `${sub.code} — ${sub.name}`;
+        assignSubjectSelect.appendChild(opt);
+      });
+    }
+  }
+
+  syncPromoSections();
+  syncAssignmentSections();
+  renderDirectorApplications(overview.applications);
+
+  const settingsRes = await fetchSchoolSettings();
+  if (settingsRes.ok && settingsRes.settings && setPassMark) {
+    setPassMark.value = settingsRes.settings.min_subject_pass_mark ?? 50;
+    setPromoAvg.value = settingsRes.settings.min_promotion_average ?? 50;
+    setMaxFailed.value = settingsRes.settings.max_failed_subjects_for_promotion ?? 2;
+    setSecCap.value = settingsRes.settings.default_section_capacity ?? 45;
+  }
+}
+
+function syncPromoSections() {
+  if (!directorData || !promoSectionSelect) return;
+  const yearId = promoYearSelect?.value;
+  const gradeId = Number(promoGradeSelect?.value);
+  promoSectionSelect.innerHTML = "";
+  const matches = directorData.sections.filter(
+    (s) => s.academic_year_id === yearId && Number(s.grade_id) === gradeId && s.is_active !== false
+  );
+  if (matches.length === 0) {
+    promoSectionSelect.innerHTML = '<option value="">Create a section first</option>';
+    return;
+  }
+  matches.forEach((sec) => {
+    const opt = document.createElement("option");
+    opt.value = sec.id;
+    opt.textContent = `Section ${sec.code}`;
+    promoSectionSelect.appendChild(opt);
+  });
+}
+
+function syncAssignmentSections() {
+  if (!directorData || !assignSectionSelect) return;
+  const yearId = assignYearSelect?.value;
+  const gradeId = Number(assignGradeSelect?.value);
+  assignSectionSelect.innerHTML = "";
+  const matches = directorData.sections.filter(
+    (s) => s.academic_year_id === yearId && Number(s.grade_id) === gradeId && s.is_active !== false
+  );
+  if (matches.length === 0) {
+    assignSectionSelect.innerHTML = '<option value="">Create a section first</option>';
+    return;
+  }
+  matches.forEach((sec) => {
+    const opt = document.createElement("option");
+    opt.value = sec.id;
+    opt.textContent = `Section ${sec.code}`;
+    assignSectionSelect.appendChild(opt);
+  });
+}
+
+promoYearSelect?.addEventListener("change", syncPromoSections);
+promoGradeSelect?.addEventListener("change", syncPromoSections);
+assignYearSelect?.addEventListener("change", syncAssignmentSections);
+assignGradeSelect?.addEventListener("change", syncAssignmentSections);
+
+function renderDirectorApplications(applications) {
+  if (!directorAppsList) return;
+  directorAppsList.innerHTML = "";
+  if (!applications || applications.length === 0) {
+    directorAppsList.innerHTML = `<div class="list-item muted">No applications submitted yet.</div>`;
+    return;
+  }
+
+  applications.forEach((app) => {
+    const gr = directorData?.grades.find((g) => Number(g.id) === Number(app.requested_grade_id));
+    const yr = directorData?.years.find((y) => y.id === app.academic_year_id);
+    const matchingSections = (directorData?.sections || []).filter(
+      (s) => s.academic_year_id === app.academic_year_id && Number(s.grade_id) === Number(app.requested_grade_id)
+    );
+
+    const item = document.createElement("div");
+    item.className = "list-item";
+    item.innerHTML = `
+      <div><strong>${escapeHtml(app.first_name)} ${escapeHtml(app.last_name)}</strong> • Requested: <strong>${escapeHtml(gr?.name || "Grade")}</strong> • Status: <span class="pill">${escapeHtml(app.status)}</span></div>
+      <div class="muted" style="margin-top: 4px;">Mother: ${escapeHtml(app.mother_full_name || "—")} • Phone: ${escapeHtml(app.phone || "—")}</div>
+      <div class="row-actions" style="margin-top: 8px;">
+        <select class="control sec-pick" style="max-width: 180px;">
+          ${
+            matchingSections.length > 0
+              ? matchingSections.map((s) => `<option value="${s.id}">Section ${escapeHtml(s.code)}</option>`).join("")
+              : `<option value="">Default Section</option>`
+          }
+        </select>
+        <button type="button" class="btn btn-primary approve-app-btn">Approve &amp; Enroll</button>
+        <button type="button" class="btn btn-secondary reject-app-btn">Reject</button>
+        <button type="button" class="btn btn-ghost cert-app-btn">Certificate</button>
+      </div>
+    `;
+
+    item.querySelector(".approve-app-btn")?.addEventListener("click", async () => {
+      const chosenSec = item.querySelector(".sec-pick")?.value || null;
+      const res = await approveApplication({ application: app, sectionId: chosenSec });
+      if (!res.ok) {
+        if (directorOutput) directorOutput.textContent = `Approval failed: ${res.error}`;
+        return;
+      }
+      if (directorOutput) directorOutput.innerHTML = `<strong>Approved &amp; Enrolled!</strong> Permanent ID: <code>${escapeHtml(res.studentCode)}</code>`;
+      await loadDirectorView();
+    });
+
+    item.querySelector(".reject-app-btn")?.addEventListener("click", async () => {
+      const res = await rejectApplication({
+        applicationId: app.id,
+        reason: "Rejected during Director admission review",
+        actorUserId: currentSession?.user?.id
+      });
+      if (!res.ok) {
+        if (directorOutput) directorOutput.textContent = `Rejection failed: ${res.error}`;
+        return;
+      }
+      if (directorOutput) directorOutput.textContent = `Application for ${app.first_name} ${app.last_name} rejected.`;
+      await loadDirectorView();
+    });
+
+    item.querySelector(".cert-app-btn")?.addEventListener("click", () => {
+      const chosenSecId = item.querySelector(".sec-pick")?.value || app.preferred_section_id;
+      const chosenSec = directorData?.sections.find((s) => s.id === chosenSecId);
+      printEligibilityCertificate({
+        application: app,
+        yearLabel: yr?.label || "Academic Year",
+        gradeName: gr?.name || "Grade",
+        sectionCode: chosenSec?.code || "Unassigned",
+        decisionReason: `Current status: ${app.status}`
+      });
+    });
+
+    directorAppsList.appendChild(item);
+  });
+}
+
+yearForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await createAcademicYear({
+    label: document.getElementById("year-label-input")?.value,
+    startDate: document.getElementById("year-start-input")?.value,
+    endDate: document.getElementById("year-end-input")?.value,
+    makeActive: document.getElementById("year-active-select")?.value === "true"
+  });
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Year error: ${res.error}`;
+    return;
+  }
+  yearForm.reset();
+  if (directorOutput) directorOutput.innerHTML = `<strong>Academic Year Saved:</strong> ${escapeHtml(res.year.label)}`;
+  await loadPublicCatalog();
+  await loadDirectorView();
+});
+
+sectionForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await createSection({
+    academicYearId: secYearSelect?.value,
+    gradeId: secGradeSelect?.value,
+    code: document.getElementById("sec-code-input")?.value,
+    capacity: document.getElementById("sec-cap-input")?.value
+  });
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Section error: ${res.error}`;
+    return;
+  }
+  const codeEl = document.getElementById("sec-code-input");
+  if (codeEl) codeEl.value = "";
+  if (directorOutput) directorOutput.innerHTML = `<strong>Section Created:</strong> Section ${escapeHtml(res.section.code)}`;
+  await loadPublicCatalog();
+  await loadDirectorView();
+});
+
+promotionForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await promoteStudent({
+    studentId: promoStudentSelect?.value,
+    toAcademicYearId: promoYearSelect?.value,
+    toGradeId: promoGradeSelect?.value,
+    toSectionId: promoSectionSelect?.value,
+    toStream: promoStreamSelect?.value,
+    outcome: promoOutcomeSelect?.value,
+    overallAverage: promoAvgInput?.value,
+    justification: promoReasonInput?.value
+  });
+
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Promotion error: ${res.error}`;
+    return;
+  }
+
+  if (promoAvgInput) promoAvgInput.value = "";
+  if (promoReasonInput) promoReasonInput.value = "";
+  if (directorOutput) directorOutput.innerHTML = `<strong>Progression Recorded!</strong> New enrollment and history entry saved.`;
+  await loadDirectorView();
+});
+
+teacherAssignForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await assignTeacherToClass({
+    teacherId: assignTeacherSelect?.value,
+    academicYearId: assignYearSelect?.value,
+    gradeId: assignGradeSelect?.value,
+    sectionId: assignSectionSelect?.value,
+    subjectId: assignSubjectSelect?.value
+  });
+
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Assignment error: ${res.error}`;
+    return;
+  }
+
+  if (directorOutput) {
+    directorOutput.innerHTML = res.alreadyAssigned
+      ? `<strong>Already Assigned:</strong> That teacher is already linked to this class and subject.`
+      : `<strong>Teacher Assigned!</strong> The teacher can now see this class and subject on the Marks tab.`;
+  }
+});
+
+schoolSettingsForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const res = await saveSchoolSettings({
+    actorUserId: currentSession?.user?.id,
+    updates: {
+      min_subject_pass_mark: setPassMark?.value,
+      min_promotion_average: setPromoAvg?.value,
+      max_failed_subjects_for_promotion: setMaxFailed?.value,
+      default_section_capacity: setSecCap?.value
+    }
+  });
+
+  if (!res.ok) {
+    if (directorOutput) directorOutput.textContent = `Settings error: ${res.error}`;
+    return;
+  }
+
+  if (directorOutput) directorOutput.innerHTML = `<strong>School Settings Saved!</strong> Thresholds updated and recorded in audit logs.`;
+});
+
+loadAuditLogsBtn?.addEventListener("click", async () => {
+  if (!auditLogsList) return;
+  auditLogsList.textContent = "Loading audit trail...";
+  const res = await fetchRecentAuditLogs(15);
+  if (!res.ok) {
+    auditLogsList.textContent = `Audit log error: ${res.error}`;
+    return;
+  }
+  if (res.logs.length === 0) {
+    auditLogsList.textContent = "No audit log entries yet.";
+    return;
+  }
+  auditLogsList.innerHTML = res.logs
+    .map(
+      (log) => `
+      <div class="list-item">
+        <strong>${escapeHtml(log.action_type)}</strong> • ${escapeHtml(log.entity_type)} (${escapeHtml(log.entity_id)})<br/>
+        <small>${escapeHtml(new Date(log.created_at).toLocaleString())}${log.reason ? ` — ${escapeHtml(log.reason)}` : ""}</small>
+      </div>`
+    )
+    .join("");
+});
+
+publishRankingsBtn?.addEventListener("click", async () => {
+  if (!directorLeaderboard) return;
+  directorLeaderboard.textContent = "Approving marks and computing rankings...";
+  const res = await computeAndPublishRankings({
+    academicYearId: rankYearSelect?.value,
+    gradeId: rankGradeSelect?.value,
+    termLabel: rankTermSelect?.value,
+    actorUserId: currentSession?.user?.id
+  });
+
+  if (!res.ok) {
+    directorLeaderboard.textContent = `Ranking error: ${res.error}`;
+    return;
+  }
+
+  directorLeaderboard.innerHTML = res.leaderboard
+    .map((row) => {
+      const streamBadge =
+        row.stream && row.stream !== "none"
+          ? ` • ${escapeHtml(row.stream.replaceAll("_", " "))} Rank #${row.streamRank}`
+          : "";
+      return `
+      <div class="list-item">
+        <strong>Grade Rank #${row.rank}</strong> (Section Rank #${row.sectionRank}${streamBadge}) • <code>${escapeHtml(row.studentCode)}</code> — ${escapeHtml(row.fullName)} • <strong>${row.totalPoints.toFixed(2)} pts</strong>
+      </div>`;
+    })
+    .join("");
+
+  if (directorOutput) directorOutput.innerHTML = `<strong>Rankings Published!</strong> Approved ${res.approvedCount} mark row(s).`;
+});
+
+async function refreshSessionUI(session) {
+  currentSession = session;
+  if (!session?.user) {
+    currentProfile = null;
+    if (sessionStatus) sessionStatus.textContent = "Guest / Signed Out";
+    logoutBtn?.classList.add("hidden");
+    await loadMarksAndRecordsView();
+    await loadDirectorView();
+    return;
+  }
+
+  logoutBtn?.classList.remove("hidden");
+  const { data: prof } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  currentProfile = prof || {
+    id: session.user.id,
+    email: session.user.email,
+    role: "student"
+  };
+
+  if (sessionStatus) {
+    sessionStatus.textContent = `${String(currentProfile.role || "user").toUpperCase()} • ${currentProfile.email || session.user.email}`;
+  }
+
+  if (currentProfile.role === "director") {
+    setActiveTab("director");
+  } else {
+    setActiveTab("marks");
+  }
+}
+
+async function initApp() {
+  try {
+    await loadPublicCatalog();
+    const { data } = await supabase.auth.getSession();
+    await refreshSessionUI(data?.session || null);
+
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      await refreshSessionUI(session);
+    });
+  } catch (err) {
+    showStatus(loginOutput, `Initialization notice: ${err?.message || String(err)}`);
+  }
+}
+
+initApp();
