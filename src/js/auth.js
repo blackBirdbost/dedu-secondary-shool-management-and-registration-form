@@ -24,6 +24,7 @@ import { searchApplications } from "./applicationTracker.js";
 import {
   downloadExcelCsv,
   printRosterSheet,
+  registerStudentDirectlyAction,
   resetStudentPasswordAction,
   deleteStudentRecordAction
 } from "./directorRoster.js";
@@ -907,7 +908,6 @@ async function buildStudentRosterRows(overview) {
     };
   });
 
-  // Also include pending/non-approved applicants who do not yet have a student record as Not Registered
   const studentEmailsOrNames = new Set(
     rows.map((r) => `${r.fullName.toLowerCase()}|${(r.email || "").toLowerCase()}`)
   );
@@ -1039,16 +1039,27 @@ function renderDirectorRosterDirectory() {
         <span class="pill">${grp.students.length}</span>
       </div>
       <div class="row-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-secondary btn-sm grp-announce-btn">Print Announcement</button>
         <button type="button" class="btn btn-secondary btn-sm grp-print-btn">Print Group</button>
         <button type="button" class="btn btn-primary btn-sm grp-excel-btn">Excel Group</button>
       </div>
     `;
 
+    header.querySelector(".grp-announce-btn")?.addEventListener("click", () => {
+      printRosterSheet({
+        title: `Dedu Secondary School — ${grp.label}`,
+        subtitle: `Official Class Announcement List • ${grp.students.length} Student(s)`,
+        groupedRows: [grp],
+        mode: "announcement"
+      });
+    });
+
     header.querySelector(".grp-print-btn")?.addEventListener("click", () => {
       printRosterSheet({
         title: `Dedu Secondary School — ${grp.label}`,
         subtitle: "Student Roster Sheet",
-        groupedRows: [grp]
+        groupedRows: [grp],
+        mode: "roster"
       });
     });
 
@@ -1063,12 +1074,9 @@ function renderDirectorRosterDirectory() {
     const tbodyHtml = grp.students
       .map((st, idx) => {
         const badgeClass = st.isRegistered ? "status-registered" : "status-not-registered";
-        const actionButtons = st.isApplicantOnly
-          ? `<span class="muted">Pending Approval</span>`
-          : `
-            <button type="button" class="btn btn-secondary btn-sm reset-pw-btn" data-stu-id="${escapeHtml(st.id)}">Reset Password</button>
-            <button type="button" class="btn btn-danger btn-sm del-stu-btn" data-stu-id="${escapeHtml(st.id)}">Delete</button>
-          `;
+        const registerBtn = !st.isRegistered
+          ? `<button type="button" class="btn btn-primary btn-sm reg-stu-btn" data-stu-id="${escapeHtml(st.id)}">Register</button>`
+          : "";
 
         return `
           <tr>
@@ -1080,7 +1088,13 @@ function renderDirectorRosterDirectory() {
             <td>${escapeHtml(st.gradeName)}</td>
             <td>${escapeHtml(st.sectionCode)}</td>
             <td><span class="status-badge ${badgeClass}">${escapeHtml(st.registrationStatusLabel)}</span></td>
-            <td><div class="row-actions" style="margin-top:0;">${actionButtons}</div></td>
+            <td>
+              <div class="row-actions" style="margin-top:0;">
+                ${registerBtn}
+                <button type="button" class="btn btn-secondary btn-sm reset-pw-btn" data-stu-id="${escapeHtml(st.id)}">Reset Password</button>
+                <button type="button" class="btn btn-danger btn-sm del-stu-btn" data-stu-id="${escapeHtml(st.id)}">Delete</button>
+              </div>
+            </td>
           </tr>
         `;
       })
@@ -1104,6 +1118,31 @@ function renderDirectorRosterDirectory() {
         <tbody>${tbodyHtml}</tbody>
       </table>
     `;
+
+    tableWrap.querySelectorAll(".reg-stu-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const stuId = btn.dataset.stuId;
+        const stObj = grp.students.find((x) => String(x.id) === String(stuId));
+        if (!stObj) return;
+
+        btn.disabled = true;
+        const res = await registerStudentDirectlyAction({
+          studentRow: stObj,
+          catalogData,
+          actorUserId: currentSession?.user?.id
+        });
+        btn.disabled = false;
+
+        if (!res.ok) {
+          if (directorOutput) directorOutput.innerHTML = `<strong>Registration Failed:</strong> ${escapeHtml(res.error)}`;
+          return;
+        }
+        if (directorOutput) {
+          directorOutput.innerHTML = `<strong>Student Registered!</strong> <strong>${escapeHtml(stObj.fullName)}</strong> enrolled with ID <code>${escapeHtml(res.studentCode)}</code>.`;
+        }
+        await loadDirectorView();
+      });
+    });
 
     tableWrap.querySelectorAll(".reset-pw-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1180,12 +1219,15 @@ rosterPrintBtn?.addEventListener("click", () => {
   printRosterSheet({
     title: "Dedu Secondary School — Student Directory",
     subtitle: `Filtered Records: ${filtered.length} • Generated ${new Date().toLocaleDateString()}`,
-    groupedRows: grouped
+    groupedRows: grouped,
+    mode: "roster"
   });
 });
 
 rosterExcelCurrentBtn?.addEventListener("click", () => {
-  const filtered = getFilteredRosterRows();
+  const filtered = getFilteredRosterRows().sort((a, b) =>
+    `${a.gradeName} ${a.sectionCode} ${a.fullName}`.localeCompare(`${b.gradeName} ${b.sectionCode} ${b.fullName}`)
+  );
   downloadExcelCsv("Dedu_Students_Filtered", filtered);
   if (directorOutput) {
     directorOutput.innerHTML = `<strong>Excel Exported:</strong> Downloaded <code>Dedu_Students_Filtered.csv</code> (${filtered.length} row(s)).`;
@@ -1204,7 +1246,7 @@ rosterExcelRegisteredBtn?.addEventListener("click", () => {
 
 rosterExcelUnregisteredBtn?.addEventListener("click", () => {
   const unregRows = getFilteredRosterRows("not_registered").sort((a, b) =>
-    `${a.gradeName} ${a.sectionCode} ${a.fullName}`.localeCompare(`${b.gradeName} ${b.sectionCode} ${b.fullName}`)
+    `${a.gradeName} ${a.sectionCode} ${a.fullName}`.localeCompare(`${b.gradeName} ${a.sectionCode} ${b.fullName}`)
   );
   downloadExcelCsv("Dedu_Not_Registered_By_Grade_Section", unregRows);
   if (directorOutput) {
