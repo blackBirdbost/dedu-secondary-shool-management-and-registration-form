@@ -6,13 +6,17 @@ export async function fetchDirectorOverview() {
     { data: grades, error: gradesErr },
     { data: sections, error: sectionsErr },
     { data: students, error: studentsErr },
-    { data: applications, error: appsErr }
+    { data: applications, error: appsErr },
+    { data: teachers, error: teachersErr },
+    { data: subjects, error: subjectsErr }
   ] = await Promise.all([
     supabase.from("academic_years").select("*").order("start_date", { ascending: false }),
     supabase.from("grades").select("*").order("id", { ascending: true }),
     supabase.from("sections").select("*").order("code", { ascending: true }),
     supabase.from("students").select("*").order("created_at", { ascending: false }),
-    supabase.from("applications").select("*").order("created_at", { ascending: false })
+    supabase.from("applications").select("*").order("created_at", { ascending: false }),
+    supabase.from("teachers").select("*").order("id", { ascending: true }),
+    supabase.from("subjects").select("*").order("code", { ascending: true })
   ]);
 
   const firstErr = yearsErr || gradesErr || sectionsErr || studentsErr || appsErr;
@@ -26,7 +30,9 @@ export async function fetchDirectorOverview() {
     grades: grades || [],
     sections: sections || [],
     students: students || [],
-    applications: applications || []
+    applications: applications || [],
+    teachers: teachersErr ? [] : teachers || [],
+    subjects: subjectsErr ? [] : subjects || []
   };
 }
 
@@ -37,7 +43,10 @@ export async function createAcademicYear({ label, startDate, endDate, makeActive
   }
 
   if (makeActive) {
-    await supabase.from("academic_years").update({ is_active: false }).neq("id", "00000000-0000-0000-0000-000000000000");
+    await supabase
+      .from("academic_years")
+      .update({ is_active: false })
+      .neq("id", "00000000-0000-0000-0000-000000000000");
   }
 
   const { data, error } = await supabase
@@ -83,122 +92,70 @@ export async function createSection({ academicYearId, gradeId, code, capacity = 
   return { ok: true, section: data };
 }
 
-async function generateNextStudentCode(yearLabelOrDate) {
-  const match = String(yearLabelOrDate || "").match(/\d{4}/);
-  const year = match ? match[0] : String(new Date().getFullYear());
-  const prefix = `DEDU-${year}-`;
-
-  const { data } = await supabase
-    .from("students")
-    .select("student_code")
-    .ilike("student_code", `${prefix}%`);
-
-  let maxSeq = 0;
-  (data || []).forEach((row) => {
-    const parts = String(row.student_code || "").split("-");
-    const num = Number(parts[2]);
-    if (Number.isFinite(num) && num > maxSeq) {
-      maxSeq = num;
-    }
-  });
-
-  const nextSeq = String(maxSeq + 1).padStart(4, "0");
-  return `${prefix}${nextSeq}`;
-}
-
-export async function approveApplication({ application, sectionId, actorUserId, years, sections }) {
-  if (!application) {
-    return { ok: false, error: "Application not found." };
+export async function assignTeacherToClass({ teacherId, academicYearId, gradeId, sectionId, subjectId }) {
+  if (!teacherId || !academicYearId || !gradeId || !sectionId || !subjectId) {
+    return { ok: false, error: "Select teacher, academic year, grade, section, and subject." };
   }
 
-  const yearObj = (years || []).find((y) => y.id === application.academic_year_id);
-  const chosenSectionId =
-    sectionId ||
-    application.preferred_section_id ||
-    (sections || []).find(
-      (s) =>
-        s.academic_year_id === application.academic_year_id &&
-        Number(s.grade_id) === Number(application.requested_grade_id) &&
-        s.is_active
-    )?.id;
+  const { data: existing } = await supabase
+    .from("teacher_assignments")
+    .select("id")
+    .eq("teacher_id", teacherId)
+    .eq("academic_year_id", academicYearId)
+    .eq("section_id", sectionId)
+    .eq("subject_id", subjectId)
+    .maybeSingle();
 
-  if (!chosenSectionId) {
-    return {
-      ok: false,
-      error: "No active section found for this grade and academic year. Create a section first."
-    };
+  if (existing?.id) {
+    return { ok: true, assignmentId: existing.id, alreadyAssigned: true };
   }
 
-  let linkedUserId = application.applicant_user_id || null;
-  if (!linkedUserId && application.email) {
-    const { data: matchedProfile } = await supabase
-      .from("profiles")
-      .select("id")
-      .ilike("email", String(application.email).trim())
-      .maybeSingle();
-    if (matchedProfile?.id) {
-      linkedUserId = matchedProfile.id;
-    }
-  }
-
-  const studentCode = await generateNextStudentCode(yearObj?.label || yearObj?.start_date);
-
-  const { data: student, error: stuErr } = await supabase
-    .from("students")
+  const { data, error } = await supabase
+    .from("teacher_assignments")
     .insert({
-      user_id: linkedUserId,
-      student_code: studentCode,
-      first_name: application.first_name,
-      last_name: application.last_name,
-      mother_full_name: application.mother_full_name,
-      gender: application.gender,
-      phone: application.phone,
-      email: application.email,
-      admission_year_id: application.academic_year_id
+      teacher_id: teacherId,
+      academic_year_id: academicYearId,
+      grade_id: Number(gradeId),
+      section_id: sectionId,
+      subject_id: subjectId
     })
     .select("*")
     .single();
 
-  if (stuErr) {
-    return { ok: false, error: `Student creation failed: ${stuErr.message}` };
+  if (error) {
+    return { ok: false, error: error.message };
   }
 
-  const { error: enrErr } = await supabase.from("enrollments").insert({
-    student_id: student.id,
-    academic_year_id: application.academic_year_id,
-    grade_id: Number(application.requested_grade_id),
-    section_id: chosenSectionId,
-    stream: application.requested_stream || "none",
-    status: "enrolled"
+  return { ok: true, assignment: data };
+}
+
+export async function approveApplication({ application, sectionId }) {
+  if (!application) {
+    return { ok: false, error: "Application not found." };
+  }
+
+  const { data, error } = await supabase.rpc("approve_application_atomic", {
+    p_application_id: application.id,
+    p_section_id: sectionId || application.preferred_section_id || null,
+    p_reason: "Approved by Director"
   });
 
-  if (enrErr) {
-    return { ok: false, error: `Enrollment creation failed: ${enrErr.message}` };
+  if (error) {
+    return { ok: false, error: error.message };
   }
 
-  const { error: appUpdErr } = await supabase
-    .from("applications")
-    .update({
-      status: "approved_enrolled",
-      applicant_user_id: linkedUserId,
-      preferred_section_id: chosenSectionId,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", application.id);
+  const { data: student } = await supabase
+    .from("students")
+    .select("*")
+    .eq("id", data.student_id)
+    .maybeSingle();
 
-  if (appUpdErr) {
-    return { ok: false, error: `Application status update failed: ${appUpdErr.message}` };
-  }
-
-  await supabase.from("eligibility_checks").insert({
-    application_id: application.id,
-    status: "approved_enrolled",
-    decision_reason: `Approved by Director; assigned permanent ID ${studentCode}.`,
-    matched_student_id: student.id,
-    checked_by: actorUserId
-  });
-
-  return { ok: true, student, studentCode };
+  return {
+    ok: true,
+    student,
+    studentCode: data.student_code,
+    enrollmentId: data.enrollment_id
+  };
 }
 
 export async function rejectApplication({ applicationId, reason = "Rejected by Director", actorUserId }) {
@@ -222,6 +179,43 @@ export async function rejectApplication({ applicationId, reason = "Rejected by D
   });
 
   return { ok: true };
+}
+
+export async function promoteStudent({
+  studentId,
+  toAcademicYearId,
+  toGradeId,
+  toSectionId,
+  toStream = "none",
+  outcome = "promoted",
+  overallAverage = null,
+  justification = ""
+}) {
+  if (!studentId || !toAcademicYearId || !toGradeId || !toSectionId) {
+    return { ok: false, error: "Select a student, target academic year, grade, and section." };
+  }
+
+  const parsedAvg =
+    overallAverage === "" || overallAverage === null || overallAverage === undefined
+      ? null
+      : Number(overallAverage);
+
+  const { data, error } = await supabase.rpc("promote_student_atomic", {
+    p_student_id: studentId,
+    p_to_academic_year_id: toAcademicYearId,
+    p_to_grade_id: Number(toGradeId),
+    p_to_section_id: toSectionId,
+    p_to_stream: toStream || "none",
+    p_outcome: outcome,
+    p_overall_average: parsedAvg !== null && Number.isFinite(parsedAvg) ? parsedAvg : null,
+    p_justification: String(justification || "").trim() || null
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  return { ok: true, data };
 }
 
 export async function computeAndPublishRankings({ academicYearId, gradeId, termLabel, actorUserId }) {
@@ -310,9 +304,8 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
     }
   }
 
-  // Compute weighted points per enrollment and per subject
   const enrollmentTotals = new Map();
-  const subjectTotalsByEnrollment = new Map(); // `${enrollmentId}::${subjectId}` -> points
+  const subjectTotalsByEnrollment = new Map();
 
   enrollments.forEach((e) => {
     enrollmentTotals.set(e.id, 0);
@@ -343,7 +336,6 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
     }))
     .sort((a, b) => b.totalPoints - a.totalPoints);
 
-  // Grade-level ranks
   ranked.forEach((item, idx) => {
     if (idx > 0 && item.totalPoints === ranked[idx - 1].totalPoints) {
       item.rank = ranked[idx - 1].rank;
@@ -352,7 +344,6 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
     }
   });
 
-  // Section-level ranks
   const bySection = new Map();
   ranked.forEach((item) => {
     const list = bySection.get(item.sectionId) || [];
@@ -372,7 +363,6 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
 
   const rankByEnrollmentId = new Map(ranked.map((r) => [r.enrollmentId, r]));
 
-  // Upsert academic_results per enrollment & subject so student history displays totals & ranks
   const resultUpserts = [];
   for (const [key, points] of subjectTotalsByEnrollment.entries()) {
     const [enrollmentId, subjectId] = key.split("::");
@@ -394,7 +384,6 @@ export async function computeAndPublishRankings({ academicYearId, gradeId, termL
       .upsert(resultUpserts, { onConflict: "enrollment_id,subject_id,term_label" });
 
     if (resErr) {
-      // Non-fatal if unique constraint name differs; return leaderboard anyway
       return { ok: true, leaderboard: ranked, approvedCount, warning: resErr.message };
     }
   }
