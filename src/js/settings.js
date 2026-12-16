@@ -1,39 +1,25 @@
 import { supabase } from "./supabaseClient.js";
 
-const DEFAULT_SETTINGS = {
-  school_name: "Dedu Secondary School",
-  motto: "BAGA NAGAAN GARA GALMEE BARATTOOTAA DADUUTTI NAGAAN DHUFTAN!",
-  username_prefix: "deduhababosecondary@",
-  min_subject_pass_mark: 50,
-  min_promotion_average: 50,
-  max_failed_subjects_for_promotion: 2,
-  default_section_capacity: 45,
-  phone_regex: "^(\\+251|0)[79]\\d{8}$",
-  max_photo_size_mb: 2,
-  require_mother_name: true,
-  require_email: false,
-  tie_breaking_rule: "competition_1224",
-  stream_ranking_mode: "separate_tracks"
-};
-
 export async function fetchSchoolSettings() {
   const { data, error } = await supabase
     .from("school_settings")
     .select("*")
+    .order("id", { ascending: true })
     .limit(1)
     .maybeSingle();
 
-  if (error || !data) {
-    return { ok: true, settings: { ...DEFAULT_SETTINGS }, isFallback: true };
+  if (error) {
+    return { ok: false, error: error.message, settings: null };
   }
 
-  return { ok: true, settings: { ...DEFAULT_SETTINGS, ...data }, isFallback: false };
+  return { ok: true, settings: data || null };
 }
 
-export async function saveSchoolSettings({ updates, actorUserId }) {
+export async function saveSchoolSettings({ actorUserId, updates }) {
   const { data: existing } = await supabase
     .from("school_settings")
-    .select("*")
+    .select("id")
+    .order("id", { ascending: true })
     .limit(1)
     .maybeSingle();
 
@@ -42,10 +28,6 @@ export async function saveSchoolSettings({ updates, actorUserId }) {
     min_promotion_average: Number(updates.min_promotion_average ?? 50),
     max_failed_subjects_for_promotion: Number(updates.max_failed_subjects_for_promotion ?? 2),
     default_section_capacity: Number(updates.default_section_capacity ?? 45),
-    max_photo_size_mb: Number(updates.max_photo_size_mb ?? 2),
-    require_mother_name: Boolean(updates.require_mother_name),
-    require_email: Boolean(updates.require_email),
-    updated_by: actorUserId || null,
     updated_at: new Date().toISOString()
   };
 
@@ -57,41 +39,31 @@ export async function saveSchoolSettings({ updates, actorUserId }) {
       .eq("id", existing.id)
       .select("*")
       .single();
-
-    if (error) {
-      return { ok: false, error: error.message };
-    }
+    if (error) return { ok: false, error: error.message };
     savedRow = data;
   } else {
     const { data, error } = await supabase
       .from("school_settings")
-      .insert({
-        id: "00000000-0000-0000-0000-000000000001",
-        ...payload
-      })
+      .insert(payload)
       .select("*")
       .single();
-
-    if (error) {
-      return { ok: false, error: error.message };
-    }
+    if (error) return { ok: false, error: error.message };
     savedRow = data;
   }
 
   await supabase.from("audit_logs").insert({
-    actor_user_id: actorUserId,
+    actor_user_id: actorUserId || null,
     action_type: "SCHOOL_SETTINGS_UPDATED",
     entity_type: "school_settings",
     entity_id: String(savedRow.id),
-    reason: "Director updated school governance thresholds",
-    old_value: existing || null,
-    new_value: savedRow
+    reason: "Director updated configurable school policy thresholds",
+    new_value: payload
   });
 
   return { ok: true, settings: savedRow };
 }
 
-export async function fetchRecentAuditLogs(limit = 20) {
+export async function fetchRecentAuditLogs(limit = 15) {
   const { data, error } = await supabase
     .from("audit_logs")
     .select("*")
