@@ -20,6 +20,7 @@ import {
   fetchRecentAuditLogs
 } from "./settings.js";
 import { updateStudentContactAndPhoto } from "./studentSelfService.js";
+import { searchApplications } from "./applicationTracker.js";
 
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = document.querySelectorAll(".tab-panel");
@@ -42,6 +43,11 @@ const appGradeSelect = document.getElementById("app-grade-select");
 const appSectionSelect = document.getElementById("app-section-select");
 const appPhotoInput = document.getElementById("app-photo-input");
 const appPhotoPreview = document.getElementById("app-photo-preview");
+
+const trackAppForm = document.getElementById("track-app-form");
+const trackAppName = document.getElementById("track-app-name");
+const trackAppContact = document.getElementById("track-app-contact");
+const trackAppResults = document.getElementById("track-app-results");
 
 const marksGate = document.getElementById("marks-gate");
 const teacherMarkbook = document.getElementById("teacher-markbook");
@@ -429,6 +435,53 @@ printLastEligibilityBtn?.addEventListener("click", () => {
   });
 });
 
+trackAppForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!trackAppResults) return;
+  trackAppResults.innerHTML = `<div class="list-item muted">Searching applications...</div>`;
+
+  const res = await searchApplications({
+    nameQuery: trackAppName?.value || "",
+    contactQuery: trackAppContact?.value || ""
+  });
+
+  if (!res.ok) {
+    trackAppResults.innerHTML = `<div class="list-item">${escapeHtml(res.error)}</div>`;
+    return;
+  }
+
+  if (res.applications.length === 0) {
+    trackAppResults.innerHTML = `<div class="list-item muted">No matching applications found.</div>`;
+    return;
+  }
+
+  trackAppResults.innerHTML = "";
+  res.applications.forEach((app) => {
+    const yr = catalogData.years.find((y) => y.id === app.academic_year_id);
+    const gr = catalogData.grades.find((g) => Number(g.id) === Number(app.requested_grade_id));
+    const sec = catalogData.sections.find((s) => s.id === app.preferred_section_id);
+    const item = document.createElement("div");
+    item.className = "list-item";
+    item.innerHTML = `
+      <div><strong>${escapeHtml(app.first_name)} ${escapeHtml(app.last_name)}</strong> • <strong>${escapeHtml(gr?.name || "Grade")}</strong> <span class="pill">${escapeHtml(app.status)}</span></div>
+      <div><strong>Year:</strong> ${escapeHtml(yr?.label || "—")} • <strong>Reason:</strong> ${escapeHtml(app.decisionReason)}</div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-secondary track-cert-btn">Print Certificate</button>
+      </div>
+    `;
+    item.querySelector(".track-cert-btn")?.addEventListener("click", () => {
+      printEligibilityCertificate({
+        application: app,
+        yearLabel: yr?.label || "Academic Year",
+        gradeName: gr?.name || "Grade",
+        sectionCode: sec?.code || "Unassigned",
+        decisionReason: app.decisionReason
+      });
+    });
+    trackAppResults.appendChild(item);
+  });
+});
+
 async function loadMarksAndRecordsView() {
   if (!currentSession) {
     if (marksGate) marksGate.textContent = "Sign in as a Teacher or Student to view records.";
@@ -683,7 +736,7 @@ async function loadAssignmentRosterAndAssessments() {
 createAssessmentBtn?.addEventListener("click", async () => {
   const assignmentId = teacherAssignmentSelect?.value;
   const title = String(document.getElementById("assess-title-input")?.value || "").trim();
-  const termLabel = String(document.getElementById("assess-term-select")?.value || "Semester 1");
+  const termLabel = String(document.getElementById("assess-term-select")?.value || "FRIST SEMISTER");
   const maxMark = Number(document.getElementById("assess-max-input")?.value);
   const weightPercent = Number(document.getElementById("assess-weight-input")?.value);
 
