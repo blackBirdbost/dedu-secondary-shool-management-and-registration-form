@@ -21,6 +21,12 @@ import {
 } from "./settings.js";
 import { updateStudentContactAndPhoto } from "./studentSelfService.js";
 import { searchApplications } from "./applicationTracker.js";
+import {
+  downloadExcelCsv,
+  printRosterSheet,
+  resetStudentPasswordAction,
+  deleteStudentRecordAction
+} from "./directorRoster.js";
 
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = document.querySelectorAll(".tab-panel");
@@ -65,6 +71,18 @@ const marksOutput = document.getElementById("marks-output");
 const directorGate = document.getElementById("director-gate");
 const directorWorkbench = document.getElementById("director-workbench");
 const directorOutput = document.getElementById("director-output");
+
+const rosterSearchInput = document.getElementById("roster-search-input");
+const rosterStatusFilter = document.getElementById("roster-status-filter");
+const rosterGradeFilter = document.getElementById("roster-grade-filter");
+const rosterSectionFilter = document.getElementById("roster-section-filter");
+const rosterCountPill = document.getElementById("roster-count-pill");
+const directorRosterGroups = document.getElementById("director-roster-groups");
+const rosterPrintBtn = document.getElementById("roster-print-btn");
+const rosterExcelCurrentBtn = document.getElementById("roster-excel-current-btn");
+const rosterExcelRegisteredBtn = document.getElementById("roster-excel-registered-btn");
+const rosterExcelUnregisteredBtn = document.getElementById("roster-excel-unregistered-btn");
+
 const yearForm = document.getElementById("year-form");
 const sectionForm = document.getElementById("section-form");
 const secYearSelect = document.getElementById("sec-year-select");
@@ -106,6 +124,7 @@ let currentSession = null;
 let currentProfile = null;
 let catalogData = { years: [], grades: [], sections: [] };
 let directorData = null;
+let rosterDirectoryRows = [];
 let teacherState = { assignments: [], assessments: [], roster: [], marksByEnrollment: new Map() };
 let lastSubmittedApplication = null;
 let isSubmittingLogin = false;
@@ -850,6 +869,349 @@ async function persistMarks(targetStatus) {
 saveMarksDraftBtn?.addEventListener("click", () => persistMarks("draft"));
 submitMarksReviewBtn?.addEventListener("click", () => persistMarks("submitted"));
 
+async function buildStudentRosterRows(overview) {
+  const { data: enrollments } = await supabase
+    .from("enrollments")
+    .select("id, student_id, academic_year_id, grade_id, section_id, status, created_at")
+    .order("created_at", { ascending: false });
+
+  const latestEnrollmentByStudent = new Map();
+  (enrollments || []).forEach((enr) => {
+    if (!latestEnrollmentByStudent.has(enr.student_id)) {
+      latestEnrollmentByStudent.set(enr.student_id, enr);
+    }
+  });
+
+  const rows = (overview.students || []).map((st) => {
+    const enr = latestEnrollmentByStudent.get(st.id);
+    const gradeId = enr?.grade_id ? Number(enr.grade_id) : null;
+    const sectionId = enr?.section_id || "";
+    const gradeObj = overview.grades.find((g) => Number(g.id) === gradeId);
+    const sectionObj = overview.sections.find((s) => s.id === sectionId);
+    const isRegistered = Boolean(enr && enr.status !== "withdrawn" && enr.status !== "inactive");
+
+    return {
+      id: st.id,
+      studentCode: st.student_code || "",
+      fullName: `${st.first_name || ""} ${st.last_name || ""}`.trim(),
+      email: st.email || "",
+      phone: st.phone || "",
+      gender: st.gender || "—",
+      gradeId,
+      gradeName: gradeObj?.name || "Unassigned Grade",
+      sectionId,
+      sectionCode: sectionObj?.code ? `Section ${sectionObj.code}` : "Unassigned Section",
+      isRegistered,
+      registrationStatus: isRegistered ? "registered" : "not_registered",
+      registrationStatusLabel: isRegistered ? "Registered" : "Not Registered"
+    };
+  });
+
+  // Also include pending/non-approved applicants who do not yet have a student record as Not Registered
+  const studentEmailsOrNames = new Set(
+    rows.map((r) => `${r.fullName.toLowerCase()}|${(r.email || "").toLowerCase()}`)
+  );
+  (overview.applications || [])
+    .filter((app) => app.status !== "approved")
+    .forEach((app) => {
+      const fullName = `${app.first_name || ""} ${app.last_name || ""}`.trim();
+      const key = `${fullName.toLowerCase()}|${(app.email || "").toLowerCase()}`;
+      if (studentEmailsOrNames.has(key)) return;
+      const gradeObj = overview.grades.find((g) => Number(g.id) === Number(app.requested_grade_id));
+      const sectionObj = overview.sections.find((s) => s.id === app.preferred_section_id);
+      rows.push({
+        id: app.id,
+        studentCode: "PENDING",
+        fullName,
+        email: app.email || "",
+        phone: app.phone || "",
+        gender: app.gender || "—",
+        gradeId: app.requested_grade_id ? Number(app.requested_grade_id) : null,
+        gradeName: gradeObj?.name || "Unassigned Grade",
+        sectionId: app.preferred_section_id || "",
+        sectionCode: sectionObj?.code ? `Section ${sectionObj.code}` : "Unassigned Section",
+        isRegistered: false,
+        registrationStatus: "not_registered",
+        registrationStatusLabel: `Not Registered (${app.status || "pending"})`,
+        isApplicantOnly: true
+      });
+    });
+
+  return rows;
+}
+
+function populateRosterFilters(overview) {
+  if (rosterGradeFilter) {
+    const prev = rosterGradeFilter.value || "all";
+    rosterGradeFilter.innerHTML = '<option value="all">All Grades</option>';
+    overview.grades.forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = String(g.id);
+      opt.textContent = g.name;
+      rosterGradeFilter.appendChild(opt);
+    });
+    rosterGradeFilter.value = prev;
+  }
+
+  if (rosterSectionFilter) {
+    const prev = rosterSectionFilter.value || "all";
+    const gradeVal = rosterGradeFilter?.value || "all";
+    rosterSectionFilter.innerHTML = '<option value="all">All Sections</option>';
+    const seenCodes = new Set();
+    overview.sections
+      .filter((s) => gradeVal === "all" || String(s.grade_id) === gradeVal)
+      .forEach((s) => {
+        if (seenCodes.has(s.code)) return;
+        seenCodes.add(s.code);
+        const opt = document.createElement("option");
+        opt.value = s.code;
+        opt.textContent = `Section ${s.code}`;
+        rosterSectionFilter.appendChild(opt);
+      });
+    rosterSectionFilter.value = prev;
+  }
+}
+
+function getFilteredRosterRows(overrideStatus = null) {
+  const search = String(rosterSearchInput?.value || "").trim().toLowerCase();
+  const statusVal = overrideStatus || (rosterStatusFilter?.value || "all");
+  const gradeVal = rosterGradeFilter?.value || "all";
+  const sectionVal = rosterSectionFilter?.value || "all";
+
+  return rosterDirectoryRows.filter((row) => {
+    if (statusVal === "registered" && !row.isRegistered) return false;
+    if (statusVal === "not_registered" && row.isRegistered) return false;
+    if (gradeVal !== "all" && String(row.gradeId ?? "") !== gradeVal) return false;
+    if (sectionVal !== "all" && !row.sectionCode.toLowerCase().includes(sectionVal.toLowerCase())) {
+      return false;
+    }
+    if (search) {
+      const hay = `${row.fullName} ${row.studentCode} ${row.email} ${row.phone}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function groupRowsByGradeAndSection(rows) {
+  const map = new Map();
+  rows.forEach((r) => {
+    const key = `${r.gradeName} — ${r.sectionCode}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        label: key,
+        gradeName: r.gradeName,
+        sectionCode: r.sectionCode,
+        students: []
+      });
+    }
+    map.get(key).students.push(r);
+  });
+
+  return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+function renderDirectorRosterDirectory() {
+  if (!directorRosterGroups) return;
+  const filtered = getFilteredRosterRows();
+  const grouped = groupRowsByGradeAndSection(filtered);
+
+  if (rosterCountPill) {
+    rosterCountPill.textContent = `${filtered.length} Student${filtered.length === 1 ? "" : "s"} • ${grouped.length} Group${grouped.length === 1 ? "" : "s"}`;
+  }
+
+  if (filtered.length === 0) {
+    directorRosterGroups.innerHTML = `<div class="list-item muted">No students match the current search or grade/section filter.</div>`;
+    return;
+  }
+
+  directorRosterGroups.innerHTML = "";
+  grouped.forEach((grp) => {
+    const groupCard = document.createElement("div");
+    groupCard.className = "roster-group-card";
+
+    const header = document.createElement("div");
+    header.className = "roster-group-header";
+    header.innerHTML = `
+      <div class="roster-group-title">
+        <span>${escapeHtml(grp.label)}</span>
+        <span class="pill">${grp.students.length}</span>
+      </div>
+      <div class="row-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-secondary btn-sm grp-print-btn">Print Group</button>
+        <button type="button" class="btn btn-primary btn-sm grp-excel-btn">Excel Group</button>
+      </div>
+    `;
+
+    header.querySelector(".grp-print-btn")?.addEventListener("click", () => {
+      printRosterSheet({
+        title: `Dedu Secondary School — ${grp.label}`,
+        subtitle: "Student Roster Sheet",
+        groupedRows: [grp]
+      });
+    });
+
+    header.querySelector(".grp-excel-btn")?.addEventListener("click", () => {
+      const safeName = grp.label.replaceAll(/[^a-zA-Z0-9_-]+/g, "_");
+      downloadExcelCsv(`Dedu_${safeName}`, grp.students);
+    });
+
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "roster-table-wrap";
+
+    const tbodyHtml = grp.students
+      .map((st, idx) => {
+        const badgeClass = st.isRegistered ? "status-registered" : "status-not-registered";
+        const actionButtons = st.isApplicantOnly
+          ? `<span class="muted">Pending Approval</span>`
+          : `
+            <button type="button" class="btn btn-secondary btn-sm reset-pw-btn" data-stu-id="${escapeHtml(st.id)}">Reset Password</button>
+            <button type="button" class="btn btn-danger btn-sm del-stu-btn" data-stu-id="${escapeHtml(st.id)}">Delete</button>
+          `;
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><code>${escapeHtml(st.studentCode || "—")}</code></td>
+            <td><strong>${escapeHtml(st.fullName)}</strong></td>
+            <td>${escapeHtml(st.email || "—")}</td>
+            <td>${escapeHtml(st.phone || "—")}</td>
+            <td>${escapeHtml(st.gradeName)}</td>
+            <td>${escapeHtml(st.sectionCode)}</td>
+            <td><span class="status-badge ${badgeClass}">${escapeHtml(st.registrationStatusLabel)}</span></td>
+            <td><div class="row-actions" style="margin-top:0;">${actionButtons}</div></td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tableWrap.innerHTML = `
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Number</th>
+            <th>Grade</th>
+            <th>Section</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>${tbodyHtml}</tbody>
+      </table>
+    `;
+
+    tableWrap.querySelectorAll(".reset-pw-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const stuId = btn.dataset.stuId;
+        const stObj = grp.students.find((x) => String(x.id) === String(stuId));
+        if (!stObj) return;
+        const confirmed = window.confirm(
+          `Send password reset link to ${stObj.fullName} (${stObj.email || "no email"})?`
+        );
+        if (!confirmed) return;
+
+        btn.disabled = true;
+        const res = await resetStudentPasswordAction({
+          student: stObj,
+          actorUserId: currentSession?.user?.id
+        });
+        btn.disabled = false;
+
+        if (!res.ok) {
+          if (directorOutput) directorOutput.innerHTML = `<strong>Password Reset Notice:</strong> ${escapeHtml(res.error)}`;
+          return;
+        }
+        if (directorOutput) {
+          directorOutput.innerHTML = `<strong>Password Reset Sent!</strong> Reset email sent to <code>${escapeHtml(res.email)}</code> for <strong>${escapeHtml(stObj.fullName)}</strong>.`;
+        }
+      });
+    });
+
+    tableWrap.querySelectorAll(".del-stu-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const stuId = btn.dataset.stuId;
+        const stObj = grp.students.find((x) => String(x.id) === String(stuId));
+        if (!stObj) return;
+        const confirmed = window.confirm(
+          `Delete student "${stObj.fullName}" (${stObj.studentCode || stObj.id}) and their enrollment/mark records? This cannot be undone.`
+        );
+        if (!confirmed) return;
+
+        btn.disabled = true;
+        const res = await deleteStudentRecordAction({
+          student: stObj,
+          actorUserId: currentSession?.user?.id
+        });
+        btn.disabled = false;
+
+        if (!res.ok) {
+          if (directorOutput) directorOutput.innerHTML = `<strong>Delete Failed:</strong> ${escapeHtml(res.error)}`;
+          return;
+        }
+        if (directorOutput) {
+          directorOutput.innerHTML = `<strong>Student Deleted:</strong> Removed <strong>${escapeHtml(stObj.fullName)}</strong> (<code>${escapeHtml(stObj.studentCode || "")}</code>).`;
+        }
+        await loadDirectorView();
+      });
+    });
+
+    groupCard.appendChild(header);
+    groupCard.appendChild(tableWrap);
+    directorRosterGroups.appendChild(groupCard);
+  });
+}
+
+rosterSearchInput?.addEventListener("input", renderDirectorRosterDirectory);
+rosterStatusFilter?.addEventListener("change", renderDirectorRosterDirectory);
+rosterGradeFilter?.addEventListener("change", () => {
+  if (directorData) populateRosterFilters(directorData);
+  renderDirectorRosterDirectory();
+});
+rosterSectionFilter?.addEventListener("change", renderDirectorRosterDirectory);
+
+rosterPrintBtn?.addEventListener("click", () => {
+  const filtered = getFilteredRosterRows();
+  const grouped = groupRowsByGradeAndSection(filtered);
+  printRosterSheet({
+    title: "Dedu Secondary School — Student Directory",
+    subtitle: `Filtered Records: ${filtered.length} • Generated ${new Date().toLocaleDateString()}`,
+    groupedRows: grouped
+  });
+});
+
+rosterExcelCurrentBtn?.addEventListener("click", () => {
+  const filtered = getFilteredRosterRows();
+  downloadExcelCsv("Dedu_Students_Filtered", filtered);
+  if (directorOutput) {
+    directorOutput.innerHTML = `<strong>Excel Exported:</strong> Downloaded <code>Dedu_Students_Filtered.csv</code> (${filtered.length} row(s)).`;
+  }
+});
+
+rosterExcelRegisteredBtn?.addEventListener("click", () => {
+  const regRows = getFilteredRosterRows("registered").sort((a, b) =>
+    `${a.gradeName} ${a.sectionCode} ${a.fullName}`.localeCompare(`${b.gradeName} ${b.sectionCode} ${b.fullName}`)
+  );
+  downloadExcelCsv("Dedu_Registered_By_Grade_Section", regRows);
+  if (directorOutput) {
+    directorOutput.innerHTML = `<strong>Registered List Exported:</strong> Downloaded <code>Dedu_Registered_By_Grade_Section.csv</code> (${regRows.length} student(s)).`;
+  }
+});
+
+rosterExcelUnregisteredBtn?.addEventListener("click", () => {
+  const unregRows = getFilteredRosterRows("not_registered").sort((a, b) =>
+    `${a.gradeName} ${a.sectionCode} ${a.fullName}`.localeCompare(`${b.gradeName} ${b.sectionCode} ${b.fullName}`)
+  );
+  downloadExcelCsv("Dedu_Not_Registered_By_Grade_Section", unregRows);
+  if (directorOutput) {
+    directorOutput.innerHTML = `<strong>Not Registered List Exported:</strong> Downloaded <code>Dedu_Not_Registered_By_Grade_Section.csv</code> (${unregRows.length} student(s)).`;
+  }
+});
+
 async function loadDirectorView() {
   if (!currentSession || currentProfile?.role !== "director") {
     if (directorGate) directorGate.textContent = "Sign in with a Director account to manage school operations.";
@@ -867,6 +1229,9 @@ async function loadDirectorView() {
   }
 
   directorData = overview;
+  rosterDirectoryRows = await buildStudentRosterRows(overview);
+  populateRosterFilters(overview);
+  renderDirectorRosterDirectory();
 
   [secYearSelect, rankYearSelect, promoYearSelect, assignYearSelect].forEach((sel) => {
     if (!sel) return;
