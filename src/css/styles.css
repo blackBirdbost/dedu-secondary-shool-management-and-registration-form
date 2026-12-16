@@ -270,13 +270,15 @@ body {
   border: 1px solid #bfdbfe;
   border-left: 4px solid #0f766e;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 8px 12px;
 }
 
 /* Same-Line Label + Value Information Row Tiles */
-#student-profile-card > p {
+#student-profile-card > p,
+.subcard > p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -291,7 +293,9 @@ body {
   color: #0f172a;
 }
 
-#student-profile-card > p > strong {
+#student-profile-card > p > strong,
+.subcard > p > strong,
+.output-box > strong {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -305,7 +309,9 @@ body {
   white-space: nowrap;
 }
 
-#student-profile-card > p > code {
+#student-profile-card > p > code,
+.subcard > p > code,
+.output-box > code {
   display: inline-block;
   padding: 3px 8px;
   border-radius: 6px;
@@ -316,7 +322,8 @@ body {
   white-space: nowrap;
 }
 
-#student-profile-card > p.muted {
+#student-profile-card > p.muted,
+.subcard > p.muted {
   color: #1e293b;
 }
 
@@ -504,10 +511,15 @@ input[type="file"].control::file-selector-button:hover {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  margin-top: 10px;
 }
 
 /* Framed Status & Information Output Box */
 .output-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: 12px;
@@ -546,7 +558,7 @@ input[type="file"].control::file-selector-button:hover {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.list-item > div + div {
+.list-item > div + div:not(.row-actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
