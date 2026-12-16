@@ -257,6 +257,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
@@ -266,7 +267,7 @@ body {
 
 .roster-info {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 180px;
 }
 
 .roster-name {
@@ -336,11 +337,11 @@ body {
 
 .btn {
   flex: 1 1 120px;
-  min-height: 46px;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 10px 14px;
   border: 0;
   border-radius: var(--radius-md);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.12s ease, filter 0.15s ease;
@@ -407,4 +408,27 @@ body {
 .nav-btn.active {
   background: var(--forest);
   color: #ffffff;
+}
+
+@media print {
+  .topbar,
+  .bottom-nav,
+  .btn-row,
+  #year-setup-form,
+  #section-setup-form,
+  #login-form,
+  #register-form,
+  #assessment-form {
+    display: none !important;
+  }
+  body,
+  .app-shell,
+  .main-container,
+  .card,
+  .subcard {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
 }
