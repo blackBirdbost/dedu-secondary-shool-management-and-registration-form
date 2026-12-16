@@ -18,6 +18,7 @@ import {
 const form = document.getElementById("login-form");
 const emailInput = document.getElementById("login-email");
 const passwordInput = document.getElementById("login-password");
+const loginBtn = document.getElementById("btn-login");
 const logoutBtn = document.getElementById("btn-logout");
 const verifyBtn = document.getElementById("btn-verify-db");
 const output = document.getElementById("test-output");
@@ -493,14 +494,14 @@ async function verifyDatabase() {
   if (sessionErr) {
     output.textContent = `Session error: ${sessionErr.message}`;
     setStatus("Auth Error", false);
-    return;
+    return null;
   }
 
   const user = sessionData.session?.user;
   if (!user) {
     output.textContent = "Not signed in yet. Sign in first, then tap Verify Live DB.";
     setStatus("Signed Out", false);
-    return;
+    return null;
   }
 
   const { data: profile, error: profileErr } = await supabase
@@ -517,33 +518,51 @@ async function verifyDatabase() {
   if (gradesErr) {
     output.textContent = `Grades query error: ${gradesErr.message}`;
     setStatus("DB Error", false);
-    return;
+    return null;
   }
 
+  const role = profile?.role || "student";
   setStatus("Connected", true);
   output.innerHTML = [
     `<strong>User:</strong> ${user.email}`,
-    `<strong>Profile Role:</strong> ${profileErr ? profileErr.message : (profile?.role ?? "No profile row yet")}`,
+    `<strong>Profile Role:</strong> ${profileErr ? profileErr.message : role}`,
     `<strong>Grades Loaded:</strong> ${(grades || []).map((g) => g.name).join(", ")}`
   ].join("<br>");
+
+  return role;
 }
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   setStatus("Signing In...", false);
-  const { error } = await supabase.auth.signInWithPassword({
-    email: emailInput.value.trim(),
-    password: passwordInput.value
-  });
+  output.textContent = "Signing in to Supabase...";
+  if (loginBtn) loginBtn.disabled = true;
 
-  if (error) {
-    output.textContent = `Sign-in failed: ${error.message}`;
-    setStatus("Login Failed", false);
-    return;
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
+
+    if (error) {
+      output.textContent = `Sign-in failed: ${error.message}`;
+      setStatus("Login Failed", false);
+      return;
+    }
+
+    await loadSchoolSettings();
+    const role = await verifyDatabase();
+    if (role === "director") {
+      switchTab("director");
+    } else if (role === "teacher" || role === "student") {
+      switchTab("academics");
+    }
+  } catch (err) {
+    output.textContent = `Unexpected error: ${err?.message || String(err)}`;
+    setStatus("Error", false);
+  } finally {
+    if (loginBtn) loginBtn.disabled = false;
   }
-
-  await loadSchoolSettings();
-  await verifyDatabase();
 });
 
 logoutBtn?.addEventListener("click", async () => {
