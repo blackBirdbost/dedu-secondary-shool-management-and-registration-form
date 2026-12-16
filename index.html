@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b3b2c" />
   <title>Dedu Secondary School — Registration & Academic Management</title>
-  <link rel="stylesheet" href="./src/styles/app.css?v=9" />
+  <link rel="stylesheet" href="./src/styles/app.css?v=10" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -23,9 +23,9 @@
     <main id="main-content" class="main-container">
       <section id="view-home" class="card view-panel">
         <span class="eyebrow">Supabase Auth & Database</span>
-        <h2>Sign In or Create Student Login</h2>
+        <h2>Sign In & Verify Live Database</h2>
         <p class="lead">
-          Sign in with your <strong>username</strong> (<code>deduhababosecondary@...</code> or suffix), email, and <strong>password</strong>, or create a new student login below.
+          Sign in with your <strong>username</strong> (<code>deduhababosecondary@...</code> or suffix), email, and <strong>password</strong>.
         </p>
 
         <form id="login-form" class="stack-form">
@@ -44,41 +44,16 @@
           </div>
         </form>
 
-        <div class="subcard">
-          <h3 class="subcard-title">Create Student Account (Set Password)</h3>
-          <form id="signup-form" class="stack-form">
-            <label class="field">
-              <span>Full Name</span>
-              <input id="signup-fullname" type="text" class="control" required placeholder="e.g., Gemechu Tadesse" />
-            </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Username Suffix (after <code>deduhababosecondary@</code>)</span>
-                <input id="signup-username" type="text" class="control" required autocomplete="username" placeholder="e.g., gemechu2026" />
-              </label>
-              <label class="field">
-                <span>Password (min 6 chars)</span>
-                <input id="signup-password" type="password" class="control" required minlength="6" autocomplete="new-password" placeholder="Create password" />
-              </label>
-            </div>
-            <label class="field">
-              <span>Email Address (Optional)</span>
-              <input id="signup-email" type="email" class="control" autocomplete="email" placeholder="student@example.com" />
-            </label>
-            <button id="btn-signup" type="submit" class="btn btn-gold">Create Account & Password</button>
-          </form>
-        </div>
-
         <div id="test-output" class="output-box" aria-live="polite">
-          Sign in with your username/email and password, or create a student account above.
+          Sign in with your username/email and password, then tap "Verify Live DB".
         </div>
       </section>
 
       <section id="view-register" class="card view-panel" hidden>
-        <span class="eyebrow">Student Admission Application</span>
+        <span class="eyebrow">Student Admission & Account Registration</span>
         <h2>Student Registration Form</h2>
         <p class="lead">
-          Enter student details, optionally set a username suffix under <code>deduhababosecondary@</code> and password, preview your photo, and submit.
+          Register student details, set your <code>deduhababosecondary@...</code> username suffix and password, preview your photo, and submit.
         </p>
 
         <form id="register-form" class="stack-form" novalidate>
@@ -117,18 +92,18 @@
           </label>
 
           <label class="field">
-            <span>Email Address</span>
+            <span>Email Address (Optional)</span>
             <input id="reg-email" type="email" class="control" placeholder="student@example.com" />
           </label>
 
           <div class="grid-2">
             <label class="field">
               <span>Username Suffix (<code>deduhababosecondary@...</code>)</span>
-              <input id="reg-username" type="text" class="control" placeholder="e.g., gemechu.t" />
+              <input id="reg-username" type="text" class="control" required placeholder="e.g., gemechu.t" />
             </label>
             <label class="field">
-              <span>Create Password (min 6)</span>
-              <input id="reg-password" type="password" class="control" minlength="6" placeholder="Set password" />
+              <span>Create Password (min 6 chars)</span>
+              <input id="reg-password" type="password" class="control" required minlength="6" placeholder="Create password" />
             </label>
           </div>
 
@@ -172,12 +147,12 @@
 
           <div class="btn-row">
             <button id="btn-check-dup" type="button" class="btn btn-ghost">Check Duplicate</button>
-            <button id="btn-submit-reg" type="submit" class="btn btn-primary">Submit Application</button>
+            <button id="btn-submit-reg" type="submit" class="btn btn-primary">Register & Submit</button>
           </div>
         </form>
 
         <div id="reg-output" class="output-box" aria-live="polite">
-          Complete the form and tap "Submit Application".
+          Complete the registration form (including username suffix & password) and tap "Register & Submit".
         </div>
       </section>
 
@@ -395,6 +370,6 @@
       });
     })();
   </script>
-  <script type="module" src="./src/js/auth.js?v=9"></script>
+  <script type="module" src="./src/js/auth.js?v=10"></script>
 </body>
 </html>
