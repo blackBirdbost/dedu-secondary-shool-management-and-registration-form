@@ -6,6 +6,8 @@
   --muted: #64748b;
   --primary: #1e3a8a;
   --primary-hover: #172554;
+  --teal: #0f766e;
+  --gold: #f59e0b;
   --border: #cbd5e1;
   --radius: 10px;
 }
@@ -220,45 +222,75 @@ body {
   background:
     radial-gradient(circle at top right, rgba(45, 212, 191, 0.08), transparent 38%),
     linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #dbeafe;
-  border-top: 3px solid #0f766e;
-  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #0f766e;
+  border-radius: 16px;
   padding: 22px;
-  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.2);
 }
 
 .tab-panel.card > h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: clamp(1.2rem, 2vw, 1.45rem);
   font-weight: 800;
   letter-spacing: -0.015em;
   color: #1e1b4b;
   padding-bottom: 6px;
-  border-bottom: 2px solid rgba(245, 158, 11, 0.55);
+  border-bottom: 2px solid rgba(245, 158, 11, 0.65);
 }
 
-.subcard {
+/* Premium Framed Information Cards & Subcards */
+.subcard,
+#student-profile-card {
   position: relative;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #1e3a8a;
-  border-radius: 12px;
-  padding: 18px;
+  background:
+    linear-gradient(180deg, rgba(239, 246, 255, 0.55) 0%, #ffffff 34%, #f8fafc 100%);
+  border: 1.5px solid #bfdbfe;
+  border-left: 5px solid #1e3a8a;
+  border-radius: 14px;
+  padding: 18px 20px;
   margin-top: 14px;
-  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 8px 20px -12px rgba(30, 58, 138, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
 }
 
-.subcard-title {
-  margin: 0 0 14px;
-  font-size: 16px;
-  font-weight: 700;
+.subcard-title,
+#student-profile-card .subcard-title {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  font-size: 16.5px;
+  font-weight: 800;
   color: #1e3a8a;
+  border-bottom: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+#student-profile-card > p {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+#student-profile-card > p code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+  font-weight: 700;
+}
+
+#student-contact-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px dashed #cbd5e1;
 }
 
 .motto {
@@ -331,35 +363,66 @@ h1, h2 {
   flex-direction: column;
   gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: #1e293b;
 }
 
 .control {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
+  padding: 11px 13px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
   font-size: 15px;
   background: #ffffff;
   color: var(--text);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.control:hover {
+  border-color: #94a3b8;
 }
 
 .control:focus {
   outline: none;
   border-color: #1e3a8a;
-  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+  background: #fcfdff;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.16);
+}
+
+input[type="file"].control {
+  padding: 7px 10px;
+  background: #f8fafc;
+  border-style: dashed;
+  border-color: #94a3b8;
+  font-size: 13.5px;
+}
+
+input[type="file"].control::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+input[type="file"].control::file-selector-button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e3a8a;
 }
 
 .btn {
   padding: 10px 16px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid transparent;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  min-height: 42px;
+  min-height: 44px;
   transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
@@ -370,23 +433,24 @@ h1, h2 {
 .btn-primary {
   background: linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 80%, #0f766e 100%);
   color: #ffffff;
-  box-shadow: 0 4px 10px -4px rgba(30, 58, 138, 0.45);
+  box-shadow: 0 4px 12px -4px rgba(30, 58, 138, 0.45);
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, #172554 0%, #1e3a8a 60%, #0d9488 100%);
-  box-shadow: 0 6px 14px -4px rgba(30, 58, 138, 0.55);
+  box-shadow: 0 6px 16px -4px rgba(30, 58, 138, 0.55);
 }
 
 .btn-secondary {
   background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
   color: #1e3a8a;
-  border-color: #cbd5e1;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 2px 6px -4px rgba(15, 23, 42, 0.25);
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #94a3b8;
+  background: #eff6ff;
+  border-color: #93c5fd;
 }
 
 .btn-ghost {
@@ -402,14 +466,16 @@ h1, h2 {
   align-items: center;
 }
 
+/* Framed Status & Information Output Box */
 .output-box {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, rgba(248, 250, 252, 0.95) 0%, rgba(238, 242, 255, 0.75) 100%);
-  border: 1px solid #cbd5e1;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #bfdbfe;
   border-left: 4px solid #0f766e;
   font-size: 14px;
+  box-shadow: 0 3px 10px -8px rgba(15, 23, 42, 0.25);
 }
 
 .stack-list {
@@ -418,13 +484,14 @@ h1, h2 {
   gap: 10px;
 }
 
+/* Framed Record & List Cards */
 .list-item {
-  padding: 14px;
-  border: 1px solid #dbeafe;
-  border-left: 3px solid #f59e0b;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px -6px rgba(15, 23, 42, 0.14);
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #f59e0b;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.18);
 }
 
 .pill {
@@ -435,6 +502,7 @@ h1, h2 {
   font-weight: 700;
   background: #e0e7ff;
   color: var(--primary);
+  border: 1px solid #c7d2fe;
 }
 
 .photo-preview {
@@ -445,6 +513,37 @@ h1, h2 {
   margin-top: 8px;
   border: 2px solid #f59e0b;
   box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.25);
+}
+
+@media print {
+  .topbar,
+  .hero,
+  .tabs,
+  .btn,
+  #login-form,
+  #apply-form,
+  #student-contact-form,
+  #director-workbench,
+  #marks-gate {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card,
+  .subcard,
+  .list-item {
+    box-shadow: none;
+    border-color: #94a3b8;
+  }
 }
 
 .hidden {
