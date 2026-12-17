@@ -94,34 +94,8 @@
         Update the announcement items below with school-approved term schedules, admissions dates, and official notices prior to public release.
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <span class="badge teal" style="margin-bottom: 12px;">Admissions</span>
-          <h3>Student Registration &amp; Application Portal</h3>
-          <p>
-            Prospective students and registered portal users can access registration and account tools through the dedicated registration page.
-          </p>
-          <div style="margin-top: 18px;">
-            <a href="registration.html" class="btn btn-teal" style="padding: 10px 18px; font-size: 0.92rem;">Go to Registration</a>
-          </div>
-        </div>
-
-        <div class="card">
-          <span class="badge gold" style="margin-bottom: 12px;">Academic Calendar</span>
-          <h3>Term &amp; Assessment Schedule</h3>
-          <p>
-            [Editable Placeholder: Insert official term start/end dates, examination windows, and school assembly notices approved by school leadership.]
-          </p>
-        </div>
-
-        <div class="card">
-          <span class="badge" style="margin-bottom: 12px;">Community</span>
-          <h3>Parent &amp; Visitor Information</h3>
-          <p>
-            [Editable Placeholder: Insert official visiting hours, administration office notices, and community guidelines.]
-          </p>
-        </div>
-      </div>
+      <div class="grid-3" id="dynamicAnnouncementsMount"></div>
+      <div style="margin-top: 32px;" id="adminCmsMount" data-default-section="announcement"></div>
     </div>
   </section>
 
@@ -201,6 +175,8 @@
   </section>
 
   <div id="site-footer-mount"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/js/supabaseClient.js"></script>
   <script src="src/js/public.js"></script>
 </body>
 </html>
