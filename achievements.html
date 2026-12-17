@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Students &amp; Achievements | Dedu Secondary School</title>
+  <link rel="stylesheet" href="src/css/public.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <!-- Page Banner -->
+  <section class="page-banner">
+    <div class="container">
+      <h1>Top Students &amp; Achievements</h1>
+      <p>
+        Celebrating outstanding academic excellence, dedication, and verified student milestones across academic years at Dedu Secondary School.
+      </p>
+    </div>
+  </section>
+
+  <!-- Privacy Notice & Interactive Filters -->
+  <section class="section">
+    <div class="container">
+      <div class="draft-notice">
+        <strong>Privacy &amp; Publication Policy</strong>
+        Only student information formally authorized by Dedu Secondary School and approved by the student/guardian is published here. This public page never pulls private records, phone numbers, emails, passwords, or raw examination details from the registration database. All entries below are editable placeholders pending official verification.
+      </div>
+
+      <div class="section-head">
+        <span class="tag">Historical Honor Roll</span>
+        <h2>Explore Achievements by Year &amp; Grade</h2>
+        <p>
+          Filter the honor roll below to explore recognized students across academic years and grade levels.
+        </p>
+      </div>
+
+      <!-- Filter Bar (Populated & Handled by src/js/public.js) -->
+      <div class="filter-bar" role="region" aria-label="Filter Student Achievements">
+        <div class="filter-group">
+          <label for="filterYear">Academic Year</label>
+          <select id="filterYear">
+            <option value="ALL">All Academic Years</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterGrade">Grade Level</label>
+          <select id="filterGrade">
+            <option value="ALL">All Grades</option>
+          </select>
+        </div>
+
+        <div style="margin-left: auto; font-weight: 600; color: var(--muted);" id="honorCount">
+          Loading showcase records...
+        </div>
+      </div>
+
+      <!-- Achievements Cards Grid (Rendered by src/js/public.js) -->
+      <div class="grid-2" id="achievementsGrid"></div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Want to Join the Dedu Secondary School Community?</h2>
+          <p>
+            Start a new student application or access the protected portal through our Registration page.
+          </p>
+        </div>
+        <div class="btn-group">
+          <a href="registration.html" class="btn btn-gold">Student Registration</a>
+          <a href="contact.html" class="btn btn-outline-light">Contact Administration</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer-mount"></div>
+  <script src="src/js/public.js"></script>
+</body>
+</html>
