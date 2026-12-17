@@ -19,23 +19,16 @@
     </div>
   </section>
 
-  <!-- Vision Statement Section -->
+  <!-- Vision Statement & Dynamic Admin Editor -->
   <section class="section section-alt">
     <div class="container">
       <div class="draft-notice">
         <strong>Editable Draft Content — Pending Official School Approval</strong>
-        Do not publish as final official wording until reviewed and approved by the Dedu Secondary School leadership and board. Replace bracketed draft statements with the school's authorized text.
+        Do not publish as final official wording until reviewed and approved by the Dedu Secondary School leadership and board. Signed-in administrators can update the vision statement directly below.
       </div>
 
-      <div class="card" style="padding: 48px; border-left: 6px solid var(--gold); background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
-        <span class="tag" style="color: var(--teal); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; font-size: 0.9rem;">Draft Vision Statement</span>
-        <h2 style="font-size: clamp(1.7rem, 2.8vw, 2.3rem); color: var(--navy); margin: 14px 0 18px; line-height: 1.3;">
-          "[Editable Draft: To be a leading center of quality secondary education that nurtures knowledgeable, disciplined, and innovative learners prepared to excel in higher education and contribute positively to their communities.]"
-        </h2>
-        <p style="font-size: 1.05rem; color: var(--muted); margin: 0;">
-          This statement reflects a proposed long-term direction for Dedu Secondary School and should be updated once the official school-approved statement is confirmed.
-        </p>
-      </div>
+      <div id="dynamicVisionMount"></div>
+      <div style="margin-top: 32px;" id="adminCmsMount" data-default-section="vision"></div>
     </div>
   </section>
 
@@ -121,7 +114,8 @@
   </section>
 
   <div id="site-footer-mount"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/js/supabaseClient.js"></script>
   <script src="src/js/public.js"></script>
 </body>
 </html>
-
