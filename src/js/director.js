@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient.js";
+import { fetchRosterDirectory, filterRosterRows } from "./directorRoster.js";
 
 export async function fetchDirectorOverview() {
   const [
@@ -6,6 +7,7 @@ export async function fetchDirectorOverview() {
     { data: grades, error: gradesErr },
     { data: sections, error: sectionsErr },
     { data: students, error: studentsErr },
+    { data: enrollments, error: enrollmentsErr },
     { data: applications, error: appsErr },
     { data: teachers, error: teachersErr },
     { data: subjects, error: subjectsErr }
@@ -14,12 +16,13 @@ export async function fetchDirectorOverview() {
     supabase.from("grades").select("*").order("id", { ascending: true }),
     supabase.from("sections").select("*").order("code", { ascending: true }),
     supabase.from("students").select("*").order("created_at", { ascending: false }),
+    supabase.from("enrollments").select("*").order("created_at", { ascending: false }),
     supabase.from("applications").select("*").order("created_at", { ascending: false }),
     supabase.from("teachers").select("*").order("id", { ascending: true }),
     supabase.from("subjects").select("*").order("code", { ascending: true })
   ]);
 
-  const firstErr = yearsErr || gradesErr || sectionsErr || studentsErr || appsErr;
+  const firstErr = yearsErr || gradesErr || sectionsErr || studentsErr || enrollmentsErr || appsErr;
   if (firstErr) {
     return { ok: false, error: firstErr.message };
   }
@@ -30,9 +33,23 @@ export async function fetchDirectorOverview() {
     grades: grades || [],
     sections: sections || [],
     students: students || [],
+    enrollments: enrollments || [],
     applications: applications || [],
     teachers: teachersErr ? [] : teachers || [],
     subjects: subjectsErr ? [] : subjects || []
+  };
+}
+
+export async function fetchFilteredDirectorRoster(filters = {}) {
+  const dir = await fetchRosterDirectory();
+  if (!dir.ok) return dir;
+  return {
+    ok: true,
+    rows: filterRosterRows(dir.rows, filters),
+    allRows: dir.rows,
+    years: dir.years,
+    grades: dir.grades,
+    sections: dir.sections
   };
 }
 
