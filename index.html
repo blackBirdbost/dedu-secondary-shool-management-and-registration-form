@@ -3,494 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dedu Secondary School — Student Registration &amp; Academic Management System</title>
-  <link rel="stylesheet" href="./src/css/styles.css" />
+  <title>Dedu Secondary School | Official Home</title>
+  <link rel="stylesheet" href="src/css/public.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">DS</div>
+  <div id="site-header-mount"></div>
+
+  <!-- Hero / Banner Section -->
+  <section class="hero">
+    <div class="container hero-grid">
       <div>
-        <div class="brand-title">Dedu Secondary School</div>
-        <div class="brand-subtitle">Student Registration &amp; Academic Management System</div>
+        <span class="eyebrow">Official Secondary School Website</span>
+        <h1>Shaping Knowledge, Character, and Future Leaders</h1>
+        <p>
+          Welcome to <strong>Dedu Secondary School</strong>. We are committed to strong academic standards, discipline, personal growth, and preparing students for higher education and meaningful careers.
+        </p>
+        <div class="btn-group">
+          <a href="registration.html" class="btn btn-gold">Student Registration &amp; Portal</a>
+          <a href="about.html" class="btn btn-outline-light">Explore About Us</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="School Highlights">
+        <h3>School Identity &amp; Quick Overview</h3>
+        <div class="hero-stat-grid">
+          <div class="hero-stat">
+            <strong>DEDU</strong>
+            <span>Secondary School</span>
+          </div>
+          <div class="hero-stat">
+            <strong>1999</strong>
+            <span>Founding Year (Verify)</span>
+          </div>
+          <div class="hero-stat">
+            <strong>8 Pages</strong>
+            <span>Public &amp; Portal Access</span>
+          </div>
+          <div class="hero-stat">
+            <strong>Open</strong>
+            <span>Public Info Pages</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Welcome & School Introduction -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">Welcome Message</span>
+        <h2>A Supportive Learning Community Built on Excellence</h2>
+        <p>
+          Dedu Secondary School brings together dedicated educators, motivated students, and engaged families to build a focused and respectful academic environment.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon" aria-hidden="true">&#127891;</div>
+          <h3>Academic Purpose</h3>
+          <p>
+            We help students master core secondary subjects, build critical thinking skills, and develop strong study habits that support long-term academic success.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-icon gold" aria-hidden="true">&#128737;</div>
+          <h3>Character &amp; Responsibility</h3>
+          <p>
+            Education extends beyond classrooms and exams. We encourage integrity, mutual respect, responsibility, and active participation in the school community.
+          </p>
+        </div>
       </div>
     </div>
-    <div id="session-bar" class="session-bar">
-      <span id="session-status" class="pill">Checking session...</span>
-      <button id="logout-btn" type="button" class="btn btn-ghost hidden">Sign Out</button>
+  </section>
+
+  <!-- Important Announcements -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">School Notices</span>
+        <h2>Important Announcements</h2>
+        <p>
+          Official notices and updates for prospective students, parents, teachers, and school visitors.
+        </p>
+      </div>
+
+      <div class="draft-notice">
+        <strong>Notice on Official Announcements &amp; Dates</strong>
+        Update the announcement items below with school-approved term schedules, admissions dates, and official notices prior to public release.
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge teal" style="margin-bottom: 12px;">Admissions</span>
+          <h3>Student Registration &amp; Application Portal</h3>
+          <p>
+            Prospective students and registered portal users can access registration and account tools through the dedicated registration page.
+          </p>
+          <div style="margin-top: 18px;">
+            <a href="registration.html" class="btn btn-teal" style="padding: 10px 18px; font-size: 0.92rem;">Go to Registration</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge gold" style="margin-bottom: 12px;">Academic Calendar</span>
+          <h3>Term &amp; Assessment Schedule</h3>
+          <p>
+            [Editable Placeholder: Insert official term start/end dates, examination windows, and school assembly notices approved by school leadership.]
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge" style="margin-bottom: 12px;">Community</span>
+          <h3>Parent &amp; Visitor Information</h3>
+          <p>
+            [Editable Placeholder: Insert official visiting hours, administration office notices, and community guidelines.]
+          </p>
+        </div>
+      </div>
     </div>
-  </header>
+  </section>
 
-  <main class="container">
-    <section class="hero card">
-      <p class="motto">BAGA NAGAAN GARA GALMEE BARATTOOTAA DADUUTTI NAGAAN DHUFTAN!</p>
-      <h1>Dedu Secondary School Portal</h1>
-      <p class="muted">
-        Role-based admissions, permanent student identity (<code>DEDU-YYYY-NNNN</code>), scoped teacher mark entry,
-        competition rankings, and official printable certificates &amp; report cards.
-      </p>
-      <nav class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="login">Sign In</button>
-        <button type="button" class="tab-btn" data-tab="apply">Apply / Register</button>
-        <button type="button" class="tab-btn" data-tab="marks">Marks &amp; Records</button>
-        <button type="button" class="tab-btn" data-tab="director">Director</button>
-      </nav>
-    </section>
-
-    <!-- LOGIN PANEL -->
-    <section id="tab-login" class="tab-panel card active">
-      <h2>Account Sign In</h2>
-      <p class="muted">Sign in using your school username (e.g. <code>deduhababosecondary@furtu40</code> or <code>furtu40</code>) or registered email.</p>
-      <form id="login-form" class="stack-form">
-        <label class="field">
-          <span>Username or Email</span>
-          <input id="login-identifier" type="text" class="control" required autocomplete="username" placeholder="deduhababosecondary@furtu40" />
-        </label>
-        <label class="field">
-          <span>Password</span>
-          <input id="login-password" type="password" class="control" required autocomplete="current-password" placeholder="Enter your password" />
-        </label>
-        <button type="submit" class="btn btn-primary">Sign In</button>
-      </form>
-      <div id="login-output" class="output-box muted">Not signed in.</div>
-    </section>
-
-    <!-- APPLY / REGISTRATION PANEL -->
-    <section id="tab-apply" class="tab-panel card">
-      <h2>Student Admission &amp; Account Registration</h2>
-      <form id="apply-form" class="stack-form">
-        <div class="grid-2">
-          <label class="field">
-            <span>First Name</span>
-            <input id="app-first-name" type="text" class="control" required />
-          </label>
-          <label class="field">
-            <span>Last Name</span>
-            <input id="app-last-name" type="text" class="control" required />
-          </label>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Mother's Full Name</span>
-            <input id="app-mother-name" type="text" class="control" required />
-          </label>
-          <label class="field">
-            <span>Gender</span>
-            <select id="app-gender" class="control" required>
-              <option value="Female">Female</option>
-              <option value="Male">Male</option>
-            </select>
-          </label>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Phone Number</span>
-            <input id="app-phone" type="text" class="control" placeholder="+2519... or 09..." />
-          </label>
-          <label class="field">
-            <span>Email Address (Optional)</span>
-            <input id="app-email" type="email" class="control" placeholder="student@example.com" />
-          </label>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Academic Year</span>
-            <select id="app-year-select" class="control" required></select>
-          </label>
-          <label class="field">
-            <span>Requested Grade</span>
-            <select id="app-grade-select" class="control" required></select>
-          </label>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Preferred Section</span>
-            <select id="app-section-select" class="control"></select>
-          </label>
-          <label class="field">
-            <span>Stream (Grades 11–12)</span>
-            <select id="app-stream-select" class="control">
-              <option value="none">None / Common (Grades 9–10)</option>
-              <option value="natural_science">Natural Science</option>
-              <option value="social_science">Social Science</option>
-            </select>
-          </label>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Student Login Username Handle (Optional)</span>
-            <input id="app-username-handle" type="text" class="control" placeholder="e.g., furtu41 -> deduhababosecondary@furtu41" />
-          </label>
-          <label class="field">
-            <span>Student Password (If creating login account)</span>
-            <input id="app-password" type="password" class="control" minlength="6" placeholder="Min 6 characters" />
-          </label>
-        </div>
-        <label class="field">
-          <span>Profile Photo (JPEG, PNG, or WEBP)</span>
-          <input id="app-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="control" />
-          <img id="app-photo-preview" class="photo-preview hidden" alt="Profile preview" />
-        </label>
-        <button type="submit" class="btn btn-primary">Submit Application</button>
-      </form>
-      <div id="apply-output" class="output-box muted">Ready to submit an admission application.</div>
-      <div id="apply-certificate-actions" class="row-actions hidden" style="margin-top: 10px;">
-        <button id="print-last-eligibility-btn" type="button" class="btn btn-secondary">
-          Print Eligibility Decision Certificate
-        </button>
+  <!-- Quick Access to Core School Pages -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="tag">Explore Dedu Secondary School</span>
+        <h2>Core Pillars &amp; School Pages</h2>
+        <p>
+          Every section has its own dedicated page so visitors can read clearly without logging in.
+        </p>
       </div>
 
-      <div class="subcard" style="margin-top: 18px;">
-        <h3 class="subcard-title">Track Admission Application Status</h3>
-        <form id="track-app-form" class="stack-form">
-          <div class="grid-2">
-            <label class="field">
-              <span>Applicant First or Last Name</span>
-              <input id="track-app-name" type="text" class="control" placeholder="e.g., Habaaboo or Waaktolee" />
-            </label>
-            <label class="field">
-              <span>Phone or Email Used</span>
-              <input id="track-app-contact" type="text" class="control" placeholder="09... or student@example.com" />
-            </label>
-          </div>
-          <button type="submit" class="btn btn-secondary">Check Application Status</button>
-        </form>
-        <div id="track-app-results" class="stack-list" style="margin-top: 10px;"></div>
-      </div>
-    </section>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon" aria-hidden="true">&#127979;</div>
+          <h3>About Us</h3>
+          <p>Learn about our school background, educational services, learning environment, and values.</p>
+          <div style="margin-top: 18px;"><a href="about.html" style="color: var(--teal); font-weight: 700;">Read About Us &rarr;</a></div>
+        </div>
 
-    <!-- MARKS & STUDENT HISTORY PANEL -->
-    <section id="tab-marks" class="tab-panel card">
-      <h2>Marks Entry &amp; Student Academic Records</h2>
-      <div id="marks-gate" class="output-box muted">Sign in as a Teacher or Student to view records.</div>
+        <div class="card">
+          <div class="card-icon gold" aria-hidden="true">&#127775;</div>
+          <h3>Our Vision</h3>
+          <p>Explore our long-term educational vision, future aspirations, and commitment to quality.</p>
+          <div style="margin-top: 18px;"><a href="vision.html" style="color: var(--teal); font-weight: 700;">Read Our Vision &rarr;</a></div>
+        </div>
 
-      <div id="teacher-markbook" class="hidden">
-        <div class="subcard">
-          <h3 class="subcard-title">Teacher Roster &amp; Assessment Entry</h3>
-          <label class="field">
-            <span>Assigned Class &amp; Subject</span>
-            <select id="teacher-assignment-select" class="control"></select>
-          </label>
-          <div class="grid-2" style="margin-top: 10px;">
-            <label class="field">
-              <span>Assessment Title</span>
-              <input id="assess-title-input" type="text" class="control" placeholder="e.g., Mid Exam" />
-            </label>
-            <label class="field">
-              <span>Term</span>
-              <select id="assess-term-select" class="control">
-                <option value="FRIST SEMISTER">FRIST SEMISTER</option>
-                <option value="SECOND SEMISTER">SECOND SEMISTER</option>
-              </select>
-            </label>
-          </div>
-          <div class="grid-2">
-            <label class="field">
-              <span>Max Mark</span>
-              <input id="assess-max-input" type="number" min="1" max="100" class="control" value="20" />
-            </label>
-            <label class="field">
-              <span>Weight (%)</span>
-              <input id="assess-weight-input" type="number" min="1" max="100" class="control" value="20" />
-            </label>
-          </div>
-          <button id="create-assessment-btn" type="button" class="btn btn-secondary" style="margin-top: 8px;">
-            Create Assessment
-          </button>
+        <div class="card">
+          <div class="card-icon" aria-hidden="true">&#127919;</div>
+          <h3>Our Goals</h3>
+          <p>See how we support academic achievement, discipline, creativity, teaching quality, and career readiness.</p>
+          <div style="margin-top: 18px;"><a href="goals.html" style="color: var(--teal); font-weight: 700;">Explore Our Goals &rarr;</a></div>
+        </div>
 
-          <label class="field" style="margin-top: 14px;">
-            <span>Select Assessment</span>
-            <select id="teacher-assessment-select" class="control"></select>
-          </label>
+        <div class="card">
+          <div class="card-icon gold" aria-hidden="true">&#128220;</div>
+          <h3>School History</h3>
+          <p>Follow our chronological timeline beginning in 1999 (pending verification) and key milestones.</p>
+          <div style="margin-top: 18px;"><a href="history.html" style="color: var(--teal); font-weight: 700;">View History &rarr;</a></div>
+        </div>
 
-          <div id="teacher-roster-list" class="stack-list" style="margin-top: 12px;"></div>
-          <div class="row-actions" style="margin-top: 12px;">
-            <button id="save-marks-draft-btn" type="button" class="btn btn-secondary">Save Draft Marks</button>
-            <button id="submit-marks-review-btn" type="button" class="btn btn-primary">Submit Marks for Director</button>
-          </div>
+        <div class="card">
+          <div class="card-icon" aria-hidden="true">&#127942;</div>
+          <h3>Top Students &amp; Achievements</h3>
+          <p>Browse recognized student achievements by academic year and grade with privacy protections.</p>
+          <div style="margin-top: 18px;"><a href="achievements.html" style="color: var(--teal); font-weight: 700;">View Achievements &rarr;</a></div>
+        </div>
+
+        <div class="card">
+          <div class="card-icon gold" aria-hidden="true">&#128222;</div>
+          <h3>Contact Us</h3>
+          <p>Find official contact details, office guidance, and how to reach the school administration.</p>
+          <div style="margin-top: 18px;"><a href="contact.html" style="color: var(--teal); font-weight: 700;">Contact School &rarr;</a></div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div id="student-records-view" class="hidden">
-        <div id="student-profile-card" class="subcard"></div>
-        <div id="student-history-list" class="stack-list" style="margin-top: 12px;"></div>
+  <!-- Registration & Contact Callout -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Ready to Register or Have Questions for the School?</h2>
+          <p>
+            Access the Student Registration &amp; Portal page for admissions and account login, or visit Contact Us for school communication details.
+          </p>
+        </div>
+        <div class="btn-group">
+          <a href="registration.html" class="btn btn-gold">Student Registration</a>
+          <a href="contact.html" class="btn btn-outline-light">Contact Us</a>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <div id="marks-output" class="output-box muted" style="margin-top: 12px;"></div>
-    </section>
-
-    <!-- DIRECTOR WORKBENCH PANEL -->
-    <section id="tab-director" class="tab-panel card">
-      <h2>Director Administration Workbench</h2>
-      <div id="director-gate" class="output-box muted">Sign in with a Director account to manage school operations.</div>
-
-      <div id="director-workbench" class="hidden stack-form">
-        <!-- 0. STUDENT ROSTER DIRECTORY, SEARCH, ACTIONS, PRINT & EXCEL -->
-        <div id="director-roster-section" class="subcard">
-          <h3 class="subcard-title">
-            <span>Student Roster Directory (By Grade &amp; Section)</span>
-            <span id="roster-count-pill" class="pill">0 Students</span>
-          </h3>
-
-          <div class="grid-2">
-            <label class="field">
-              <span>Search by Student Name or ID</span>
-              <input id="roster-search-input" type="search" class="control" placeholder="Search name or DEDU-2026-0001..." />
-            </label>
-            <label class="field">
-              <span>Registration Status</span>
-              <select id="roster-status-filter" class="control">
-                <option value="all">All (Registered &amp; Not Registered)</option>
-                <option value="registered">Registered Only</option>
-                <option value="not_registered">Not Registered Only</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="grid-2" style="margin-top: 10px;">
-            <label class="field">
-              <span>Filter by Grade</span>
-              <select id="roster-grade-filter" class="control">
-                <option value="all">All Grades</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Filter by Section</span>
-              <select id="roster-section-filter" class="control">
-                <option value="all">All Sections</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="row-actions" style="margin-top: 12px;">
-            <button id="roster-print-btn" type="button" class="btn btn-secondary">
-              Print Filtered List
-            </button>
-            <button id="roster-excel-current-btn" type="button" class="btn btn-primary">
-              Export Excel (Current Filter)
-            </button>
-            <button id="roster-excel-registered-btn" type="button" class="btn btn-secondary">
-              Export Excel (Registered by Grade/Section)
-            </button>
-            <button id="roster-excel-unregistered-btn" type="button" class="btn btn-secondary">
-              Export Excel (Not Registered by Grade/Section)
-            </button>
-          </div>
-
-          <div id="director-roster-groups" style="margin-top: 14px;"></div>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">1. Academic Years &amp; Sections</h3>
-          <form id="year-form" class="stack-form">
-            <div class="grid-2">
-              <label class="field">
-                <span>Academic Year Label</span>
-                <input id="year-label-input" type="text" class="control" placeholder="e.g., 2026/2027" required />
-              </label>
-              <label class="field">
-                <span>Set Active Year</span>
-                <select id="year-active-select" class="control">
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
-                </select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Start Date</span>
-                <input id="year-start-input" type="date" class="control" required />
-              </label>
-              <label class="field">
-                <span>End Date</span>
-                <input id="year-end-input" type="date" class="control" required />
-              </label>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Academic Year</button>
-          </form>
-
-          <form id="section-form" class="stack-form" style="margin-top: 16px;">
-            <div class="grid-2">
-              <label class="field">
-                <span>Academic Year</span>
-                <select id="sec-year-select" class="control"></select>
-              </label>
-              <label class="field">
-                <span>Grade</span>
-                <select id="sec-grade-select" class="control"></select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Section Letter (A–Z)</span>
-                <input id="sec-code-input" type="text" maxlength="4" class="control" placeholder="A" required />
-              </label>
-              <label class="field">
-                <span>Capacity</span>
-                <input id="sec-cap-input" type="number" min="5" max="200" class="control" value="45" />
-              </label>
-            </div>
-            <button type="submit" class="btn btn-secondary">Create Section</button>
-          </form>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">2. Applications &amp; Eligibility Decisions</h3>
-          <div id="director-applications-list" class="stack-list"></div>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">3. Mark Approval &amp; Competition Rankings</h3>
-          <div class="grid-2">
-            <label class="field">
-              <span>Academic Year</span>
-              <select id="rank-year-select" class="control"></select>
-            </label>
-            <label class="field">
-              <span>Grade</span>
-              <select id="rank-grade-select" class="control"></select>
-            </label>
-          </div>
-          <label class="field" style="margin-top: 8px;">
-            <span>Reporting Term</span>
-            <select id="rank-term-select" class="control">
-              <option value="FRIST SEMISTER">FRIST SEMISTER</option>
-              <option value="SECOND SEMISTER">SECOND SEMISTER</option>
-            </select>
-          </label>
-          <div class="row-actions" style="margin-top: 10px;">
-            <button id="publish-rankings-btn" type="button" class="btn btn-primary">
-              Approve Marks &amp; Publish Rankings
-            </button>
-            <button id="return-marks-btn" type="button" class="btn btn-secondary">
-              Return Submitted Marks
-            </button>
-          </div>
-          <div id="director-leaderboard" class="stack-list" style="margin-top: 12px;"></div>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">4. Multi-Year Student Promotion &amp; Progression</h3>
-          <form id="promotion-form" class="stack-form">
-            <label class="field">
-              <span>Enrolled Student</span>
-              <select id="promo-student-select" class="control"></select>
-            </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Target Academic Year</span>
-                <select id="promo-year-select" class="control"></select>
-              </label>
-              <label class="field">
-                <span>Target Grade</span>
-                <select id="promo-grade-select" class="control"></select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Target Section</span>
-                <select id="promo-section-select" class="control"></select>
-              </label>
-              <label class="field">
-                <span>Outcome</span>
-                <select id="promo-outcome-select" class="control">
-                  <option value="promoted">Promoted</option>
-                  <option value="conditional">Conditional</option>
-                  <option value="retained">Retained</option>
-                  <option value="graduated">Graduated</option>
-                  <option value="exception">Exception</option>
-                </select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Stream (Grades 11–12)</span>
-                <select id="promo-stream-select" class="control">
-                  <option value="none">None / Common</option>
-                  <option value="natural_science">Natural Science</option>
-                  <option value="social_science">Social Science</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Overall Average (Optional)</span>
-                <input id="promo-avg-input" type="number" step="0.01" min="0" max="100" class="control" placeholder="e.g., 84.50" />
-              </label>
-            </div>
-            <label class="field">
-              <span>Reason / Justification (Required for exceptions or non-standard moves)</span>
-              <input id="promo-reason-input" type="text" class="control" placeholder="e.g., Completed grade with passing average" />
-            </label>
-            <button type="submit" class="btn btn-primary">Record Progression &amp; Enroll</button>
-          </form>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">5. Assign Teacher to Class &amp; Subject</h3>
-          <form id="teacher-assign-form" class="stack-form">
-            <label class="field">
-              <span>Teacher</span>
-              <select id="assign-teacher-select" class="control"></select>
-            </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Academic Year</span>
-                <select id="assign-year-select" class="control"></select>
-              </label>
-              <label class="field">
-                <span>Grade</span>
-                <select id="assign-grade-select" class="control"></select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Section</span>
-                <select id="assign-section-select" class="control"></select>
-              </label>
-              <label class="field">
-                <span>Subject</span>
-                <select id="assign-subject-select" class="control"></select>
-              </label>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Teacher Assignment</button>
-          </form>
-        </div>
-
-        <div class="subcard">
-          <h3 class="subcard-title">6. School Policy Settings &amp; Audit Log</h3>
-          <form id="school-settings-form" class="stack-form">
-            <div class="grid-2">
-              <label class="field">
-                <span>Min Subject Pass Mark</span>
-                <input id="set-pass-mark" type="number" step="0.5" min="0" max="100" class="control" value="50" />
-              </label>
-              <label class="field">
-                <span>Min Promotion Average</span>
-                <input id="set-promo-avg" type="number" step="0.5" min="0" max="100" class="control" value="50" />
-              </label>
-            </div>
-            <div class="grid-2">
-              <label class="field">
-                <span>Max Failed Subjects</span>
-                <input id="set-max-failed" type="number" min="0" max="12" class="control" value="2" />
-              </label>
-              <label class="field">
-                <span>Default Section Capacity</span>
-                <input id="set-sec-cap" type="number" min="10" max="120" class="control" value="45" />
-              </label>
-            </div>
-            <button type="submit" class="btn btn-primary">Save School Policy Settings</button>
-          </form>
-          <div style="margin-top: 12px;">
-            <button id="load-audit-logs-btn" type="button" class="btn btn-secondary">View Recent Audit Logs</button>
-            <div id="audit-logs-list" class="stack-list" style="margin-top: 8px;"></div>
-          </div>
-        </div>
-
-        <div id="director-output" class="output-box muted">Director ready.</div>
-      </div>
-    </section>
-  </main>
-
-  <script type="module" src="./src/js/auth.js"></script>
+  <div id="site-footer-mount"></div>
+  <script src="src/js/public.js"></script>
 </body>
 </html>
