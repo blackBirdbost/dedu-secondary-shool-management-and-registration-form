@@ -19,7 +19,7 @@
     </div>
   </section>
 
-  <!-- Verification Notice & Chronological Timeline -->
+  <!-- Verification Notice, Dynamic Timeline & Admin Editor -->
   <section class="section">
     <div class="container">
       <div class="draft-notice">
@@ -35,47 +35,8 @@
         </p>
       </div>
 
-      <div class="timeline">
-        <article class="timeline-item">
-          <span class="timeline-year">1999 (Verify Before Publishing)</span>
-          <h3>Establishment of Dedu Secondary School</h3>
-          <p>
-            [Editable Placeholder: Insert verified founding background, initial location/campus details, early leadership, and the community need that led to establishing the school.]
-          </p>
-        </article>
-
-        <article class="timeline-item">
-          <span class="timeline-year">Early Growth Years (Insert Verified Dates)</span>
-          <h3>Foundational Academic Development</h3>
-          <p>
-            [Editable Placeholder: Document early expansion of grade levels, classroom facilities, teaching staff, and first graduating cohorts once confirmed by school archives.]
-          </p>
-        </article>
-
-        <article class="timeline-item">
-          <span class="timeline-year">Key Milestone (Insert Verified Year)</span>
-          <h3>Infrastructure &amp; Educational Expansion</h3>
-          <p>
-            [Editable Placeholder: Add verified milestones such as new academic blocks, library or laboratory additions, curriculum milestones, or community partnerships.]
-          </p>
-        </article>
-
-        <article class="timeline-item">
-          <span class="timeline-year">Educational Achievements (Insert Verified Years)</span>
-          <h3>Academic &amp; Community Recognition</h3>
-          <p>
-            [Editable Placeholder: Highlight verified school-wide achievements, examination milestones, or recognitions awarded to Dedu Secondary School.]
-          </p>
-        </article>
-
-        <article class="timeline-item">
-          <span class="timeline-year">Modern Era</span>
-          <h3>Digital Management &amp; Official Public Website</h3>
-          <p>
-            Launch of the school's modern multi-page public website alongside its protected Supabase-backed student registration, academic results, and administration portal.
-          </p>
-        </article>
-      </div>
+      <div class="timeline" id="dynamicHistoryMount"></div>
+      <div style="margin-top: 32px;" id="adminCmsMount" data-default-section="history"></div>
     </div>
   </section>
 
@@ -108,6 +69,8 @@
   </section>
 
   <div id="site-footer-mount"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/js/supabaseClient.js"></script>
   <script src="src/js/public.js"></script>
 </body>
 </html>
