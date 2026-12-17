@@ -19,13 +19,15 @@
     </div>
   </section>
 
-  <!-- Privacy Notice & Interactive Filters -->
+  <!-- Privacy Notice, Admin Editor & Interactive Filters -->
   <section class="section">
     <div class="container">
       <div class="draft-notice">
         <strong>Privacy &amp; Publication Policy</strong>
-        Only student information formally authorized by Dedu Secondary School and approved by the student/guardian is published here. This public page never pulls private records, phone numbers, emails, passwords, or raw examination details from the registration database. All entries below are editable placeholders pending official verification.
+        Only student information formally authorized by Dedu Secondary School and approved by the student/guardian is published here. This public page never pulls private records, phone numbers, emails, passwords, or raw examination details from the registration database.
       </div>
+
+      <div id="adminCmsMount" data-default-section="achievement"></div>
 
       <div class="section-head">
         <span class="tag">Historical Honor Roll</span>
@@ -80,6 +82,8 @@
   </section>
 
   <div id="site-footer-mount"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="src/js/supabaseClient.js"></script>
   <script src="src/js/public.js"></script>
 </body>
 </html>
